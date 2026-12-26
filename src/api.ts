@@ -1,0 +1,308 @@
+const ACCESS_KEY = "car.access";
+const REFRESH_KEY = "car.refresh";
+
+export type User = {
+  id: number;
+  phone_number: string;
+  first_name: string | null;
+  last_name: string | null;
+  username?: string | null;
+  email?: string | null;
+};
+
+export type UserCar = {
+  id: string;
+  car: string;
+  household?: string | null;
+  created_by?: number | null;
+  title: string | null;
+  color: string;
+  mileage: number;
+  model_year: number;
+  plate_number: string;
+};
+
+export type CatalogCar = {
+  id: string;
+  company: string;
+  model: string;
+  trim: string | null;
+  gearbox: string;
+  fuel_capacity: number;
+};
+
+export type UserCarWrite = {
+  car: string;
+  title?: string;
+  color?: string;
+  mileage?: number;
+  model_year: number;
+  plate_number: string;
+};
+
+export type HouseholdMember = {
+  id: string;
+  user_id: number;
+  phone_number: string;
+  first_name: string | null;
+  last_name: string | null;
+  role: "owner" | "member";
+};
+
+export type Household = {
+  id: string;
+  name: string;
+  owner: number;
+  owner_phone_number: string;
+  is_subscribed: boolean;
+  my_role: "owner" | "member" | null;
+  members: HouseholdMember[];
+};
+
+export type HouseholdInvite = {
+  id: string;
+  household: string;
+  household_name: string;
+  owner_phone_number: string;
+  invited_by_phone_number: string;
+  phone_number: string;
+  status: string;
+  is_expired: boolean;
+};
+
+export function getAccessToken() {
+  return localStorage.getItem(ACCESS_KEY);
+}
+
+export function getRefreshToken() {
+  return localStorage.getItem(REFRESH_KEY);
+}
+
+export function setSession(access: string, refresh: string) {
+  localStorage.setItem(ACCESS_KEY, access);
+  localStorage.setItem(REFRESH_KEY, refresh);
+}
+
+export function clearSession() {
+  localStorage.removeItem(ACCESS_KEY);
+  localStorage.removeItem(REFRESH_KEY);
+}
+
+function readError(data: unknown) {
+  if (!data || typeof data !== "object") {
+    return "درخواست انجام نشد";
+  }
+  const record = data as Record<string, unknown>;
+  if (typeof record.detail === "string") {
+    return record.detail;
+  }
+  const first = Object.values(record)[0];
+  if (typeof first === "string") {
+    return first;
+  }
+  if (Array.isArray(first) && typeof first[0] === "string") {
+    return first[0];
+  }
+  return "درخواست انجام نشد";
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+
+async function refreshAccess() {
+  const refresh = getRefreshToken();
+  if (!refresh) {
+    return false;
+  }
+  const response = await fetch("/api/account/token/refresh/", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ refresh }),
+  });
+  if (!response.ok) {
+    clearSession();
+    return false;
+  }
+  const data = (await response.json().catch(() => ({}))) as {
+    access?: string;
+    refresh?: string;
+  };
+  if (!data.access) {
+    clearSession();
+    return false;
+  }
+  localStorage.setItem(ACCESS_KEY, data.access);
+  if (data.refresh) {
+    localStorage.setItem(REFRESH_KEY, data.refresh);
+  }
+  return true;
+}
+
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  retry = true,
+): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const token = getAccessToken();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(path, { ...init, headers });
+  if (response.status === 401 && retry && getRefreshToken()) {
+    refreshPromise ??= refreshAccess().finally(() => {
+      refreshPromise = null;
+    });
+    const refreshed = await refreshPromise;
+    if (refreshed) {
+      return request<T>(path, init, false);
+    }
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(readError(data));
+  }
+  return data as T;
+}
+
+export function requestOtp(phone_number: string) {
+  return request<{ detail: string; is_new_user: boolean }>(
+    "/api/account/request-otp/",
+    {
+      method: "POST",
+      body: JSON.stringify({ phone_number }),
+    },
+  );
+}
+
+export function verifyOtp(phone_number: string, code: string) {
+  return request<{
+    detail: string;
+    access: string;
+    refresh: string;
+    user: User;
+  }>("/api/account/verify-otp/", {
+    method: "POST",
+    body: JSON.stringify({ phone_number, code }),
+  });
+}
+
+export function getMe() {
+  return request<User>("/api/account/get-me/");
+}
+
+export function updateMe(payload: Partial<User>) {
+  return request<User>("/api/account/update/", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getUserCars() {
+  return request<UserCar[]>("/api/car/user-cars/");
+}
+
+export function getCatalogCars() {
+  return request<CatalogCar[]>("/api/car/cars/");
+}
+
+export function createUserCar(payload: UserCarWrite) {
+  return request<UserCar>("/api/car/user-cars/create/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateUserCar(id: string, payload: Partial<UserCarWrite>) {
+  return request<UserCar>(`/api/car/user-cars/${id}/update/`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteUserCar(id: string) {
+  return request<void>(`/api/car/user-cars/${id}/delete/`, {
+    method: "DELETE",
+  });
+}
+
+export function getHouseholds() {
+  return request<Household[]>("/api/households/");
+}
+
+export function updateHousehold(id: string, payload: { name: string }) {
+  return request<Household>(`/api/households/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getHouseholdMembers(id: string) {
+  return request<HouseholdMember[]>(`/api/households/${id}/members/`);
+}
+
+export function removeHouseholdMember(householdId: string, userId: number) {
+  return request<void>(`/api/households/${householdId}/members/${userId}/`, {
+    method: "DELETE",
+  });
+}
+
+export function getHouseholdInvites(householdId: string) {
+  return request<HouseholdInvite[]>(`/api/households/${householdId}/invites/`);
+}
+
+export function createHouseholdInvite(householdId: string, phone_number: string) {
+  return request<HouseholdInvite>(`/api/households/${householdId}/invites/`, {
+    method: "POST",
+    body: JSON.stringify({ phone_number }),
+  });
+}
+
+export function cancelHouseholdInvite(householdId: string, inviteId: string) {
+  return request<HouseholdInvite>(
+    `/api/households/${householdId}/invites/${inviteId}/cancel/`,
+    { method: "POST" },
+  );
+}
+
+export function getMyInvites() {
+  return request<HouseholdInvite[]>("/api/households/invites/");
+}
+
+export function acceptInvite(inviteId: string) {
+  return request<Household>(`/api/households/invites/${inviteId}/accept/`, {
+    method: "POST",
+  });
+}
+
+export function declineInvite(inviteId: string) {
+  return request<HouseholdInvite>(
+    `/api/households/invites/${inviteId}/decline/`,
+    { method: "POST" },
+  );
+}
+
+export function formatNumber(value: number) {
+  return new Intl.NumberFormat("fa-IR").format(value);
+}
+
+export const GEARBOX_LABELS: Record<string, string> = {
+  manual: "دستی",
+  automatic: "اتوماتیک",
+  cvt: "CVT",
+  dct: "DCT",
+  amt: "AMT",
+  single_speed: "تک‌سرعته",
+  other: "سایر",
+};
