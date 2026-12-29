@@ -12,6 +12,7 @@ export function HouseholdCard({ household }: HouseholdCardProps) {
   const ownerLabel = ownerMember
     ? personName(ownerMember.first_name, ownerMember.last_name)
     : household.owner_phone_number;
+  const memberCount = household.members.filter((member) => member.role !== "owner").length;
 
   return (
     <article
@@ -41,7 +42,7 @@ export function HouseholdCard({ household }: HouseholdCardProps) {
         </div>
         <div>
           <dt>اعضا</dt>
-          <dd>{household.members.length}</dd>
+          <dd>{memberCount}</dd>
         </div>
       </dl>
     </article>

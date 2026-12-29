@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Copy } from "lucide-react";
 import {
   getHousehold,
   getHouseholdInvite,
@@ -26,6 +26,7 @@ export function HouseholdDetail() {
   const [invite, setInvite] = useState<HouseholdInviteLink | null>(null);
   const [inviteError, setInviteError] = useState("");
   const [inviteLoading, setInviteLoading] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -86,6 +87,21 @@ export function HouseholdDetail() {
       : null);
 
   const heading = household?.name?.trim() || "خانه مشترک";
+  const membersWithoutOwner =
+    household?.members.filter((member) => member.role !== "owner") ?? [];
+
+  async function copyInviteUrl() {
+    if (!invite?.invite_url) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(invite.invite_url);
+      setInviteCopied(true);
+      window.setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      setInviteError("کپی لینک انجام نشد");
+    }
+  }
 
   const goBack = useCallback(() => {
     navigate("/household");
@@ -232,61 +248,96 @@ export function HouseholdDetail() {
                     </div>
                     <div>
                       <dt>تعداد اعضا</dt>
-                      <dd>{household.members.length}</dd>
+                      <dd>{membersWithoutOwner.length}</dd>
                     </div>
                   </dl>
                 </section>
 
                 <section className="garage-car-detail__section" aria-labelledby="household-members">
                   <h2 id="household-members">اعضا</h2>
-                  <ul className="household-member-list">
-                    {household.members.map((member) => (
-                      <li key={member.id} className="household-member-card">
-                        <dl className="garage-car-detail__specs household-member-card__specs">
-                          <div>
-                            <dt>نام</dt>
-                            <dd>{personName(member.first_name, member.last_name)}</dd>
-                          </div>
-                          <div>
-                            <dt>نقش</dt>
-                            <dd>{roleLabel(member.role)}</dd>
-                          </div>
-                          <div>
-                            <dt>موبایل</dt>
-                            <dd>
-                              <bdi>{member.phone_number}</bdi>
-                            </dd>
-                          </div>
-                        </dl>
-                        {isOwner && member.role !== "owner" ? (
-                          <button
-                            className="garage-btn-danger household-member-card__remove"
-                            type="button"
-                            disabled={pending}
-                            onClick={() => onRemoveMember(member.id)}
-                          >
-                            حذف عضو
-                          </button>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
+                  {membersWithoutOwner.length === 0 ? (
+                    <p className="garage-car-detail__empty">هنوز عضوی جز مالک اضافه نشده است</p>
+                  ) : (
+                    <ul className="household-member-list">
+                      {membersWithoutOwner.map((member) => (
+                        <li key={member.id} className="household-member-card">
+                          <dl className="garage-car-detail__specs household-member-card__specs">
+                            <div>
+                              <dt>نام</dt>
+                              <dd>{personName(member.first_name, member.last_name)}</dd>
+                            </div>
+                            <div>
+                              <dt>نقش</dt>
+                              <dd>{roleLabel(member.role)}</dd>
+                            </div>
+                            <div>
+                              <dt>موبایل</dt>
+                              <dd>
+                                <bdi>{member.phone_number}</bdi>
+                              </dd>
+                            </div>
+                          </dl>
+                          {isOwner ? (
+                            <button
+                              className="garage-btn-danger household-member-card__remove"
+                              type="button"
+                              disabled={pending}
+                              onClick={() => onRemoveMember(member.id)}
+                            >
+                              حذف عضو
+                            </button>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
 
                 <section className="garage-car-detail__section" aria-labelledby="household-invite">
                   <h2 id="household-invite">دعوت</h2>
                   {invite ? (
                     <div className="household-invite-panel">
-                      <label className="field" htmlFor="invite-url">
-                        <span>لینک دعوت</span>
-                        <input id="invite-url" dir="ltr" readOnly value={invite.invite_url} />
-                      </label>
+                      <div className="household-invite-link">
+                        <span className="household-invite-link__label" id="invite-url-label">
+                          لینک دعوت
+                        </span>
+                        <div className="household-invite-link__row">
+                          <input
+                            id="invite-url"
+                            className="household-invite-link__input"
+                            dir="ltr"
+                            readOnly
+                            value={invite.invite_url}
+                            aria-labelledby="invite-url-label"
+                            onClick={() => {
+                              void copyInviteUrl();
+                            }}
+                            onFocus={(event) => event.target.select()}
+                          />
+                          <button
+                            type="button"
+                            className="household-invite-copy"
+                            onClick={() => {
+                              void copyInviteUrl();
+                            }}
+                          >
+                            <Copy size={16} strokeWidth={2} aria-hidden />
+                            کپی
+                          </button>
+                        </div>
+                        {inviteCopied ? (
+                          <p className="household-invite-copy-hint">لینک کپی شد</p>
+                        ) : null}
+                      </div>
                       {invite.qr_svg ? (
-                        <div
-                          className="household-invite-qr"
-                          aria-hidden
-                          dangerouslySetInnerHTML={{ __html: invite.qr_svg }}
-                        />
+                        <div className="household-invite-qr-frame">
+                          <p className="household-invite-qr-caption">اسکن برای پیوستن</p>
+                          <div
+                            className="household-invite-qr"
+                            aria-hidden
+                            dangerouslySetInnerHTML={{ __html: invite.qr_svg }}
+                          />
+                        </div>
                       ) : null}
                     </div>
                   ) : (
