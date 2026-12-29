@@ -1,10 +1,29 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus } from "lucide-react";
-import { getHouseholds, roleLabel, updateMe, type Household } from "../api";
+import { UserRound } from "lucide-react";
+import { updateMe } from "../api";
 import { useAuth } from "../auth";
-import { AddCarForm } from "../components/AddCarForm";
 import { GarageShell } from "../components/GarageShell";
+
+function profileInitials(
+  firstName: string,
+  lastName: string,
+  phone: string | undefined,
+): string | null {
+  const a = firstName.trim().charAt(0);
+  const b = lastName.trim().charAt(0);
+  if (a && b) {
+    return `${a}${b}`;
+  }
+  if (a) {
+    return a;
+  }
+  const digits = phone?.replace(/\D/g, "") ?? "";
+  if (digits.length >= 2) {
+    return digits.slice(-2);
+  }
+  return null;
+}
 
 export function Profile() {
   const navigate = useNavigate();
@@ -13,13 +32,30 @@ export function Profile() {
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
-  const [households, setHouseholds] = useState<Household[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const [addingCar, setAddingCar] = useState(false);
 
-  const ownedHousehold = households.find((item) => item.my_role === "owner");
+  const initials = useMemo(
+    () =>
+      profileInitials(
+        user?.first_name ?? firstName,
+        user?.last_name ?? lastName,
+        user?.phone_number,
+      ),
+    [user?.first_name, user?.last_name, user?.phone_number, firstName, lastName],
+  );
+
+  const displayName = useMemo(() => {
+    const full = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
+    if (full) {
+      return full;
+    }
+    if (user?.username?.trim()) {
+      return user.username.trim();
+    }
+    return user?.phone_number ?? "";
+  }, [firstName, lastName, user?.username, user?.phone_number]);
 
   useEffect(() => {
     if (!ready) {
@@ -33,9 +69,6 @@ export function Profile() {
     setLastName(user?.last_name ?? "");
     setUsername(user?.username ?? "");
     setEmail(user?.email ?? "");
-    getHouseholds()
-      .then(setHouseholds)
-      .catch(() => undefined);
   }, [ready, signedIn, user, navigate]);
 
   async function onSubmit(event: FormEvent) {
@@ -61,29 +94,19 @@ export function Profile() {
 
   return (
     <GarageShell>
-      <main className="garage-main">
-        <div className="page-head">
-          <div>
-            <h1>پروفایل</h1>
-            <p className="lead">نام و راه‌های تماس حساب را ویرایش کنید</p>
+      <main className="garage-main profile-page">
+        <header className="profile-page__hero">
+          <div className="profile-avatar" aria-hidden>
+            {initials ? (
+              <span className="profile-avatar__initials">{initials}</span>
+            ) : (
+              <UserRound size={40} strokeWidth={1.5} />
+            )}
           </div>
-          <button
-            className="btn btn-primary"
-            type="button"
-            onClick={() => setAddingCar(true)}
-          >
-            <Plus size={16} strokeWidth={1.5} />
-            افزودن خودرو
-          </button>
-        </div>
-        {addingCar ? (
-          <AddCarForm
-            adderRole={roleLabel(ownedHousehold?.my_role ?? "owner")}
-            onCancel={() => setAddingCar(false)}
-            onCreated={() => navigate("/garage")}
-          />
-        ) : null}
-        <form className="profile-card" onSubmit={onSubmit}>
+          <p className="profile-page__name">{displayName}</p>
+        </header>
+
+        <form className="profile-page__form" onSubmit={onSubmit}>
           <div className="field">
             <label htmlFor="phone">موبایل</label>
             <input id="phone" dir="ltr" value={user?.phone_number ?? ""} readOnly />
@@ -127,7 +150,7 @@ export function Profile() {
           </div>
           {message ? <p className="hint">{message}</p> : null}
           {error ? <p className="error">{error}</p> : null}
-          <button className="btn btn-primary" type="submit" disabled={pending}>
+          <button className="garage-add-btn profile-page__save" type="submit" disabled={pending}>
             {pending ? "در حال ذخیره" : "ذخیره تغییرات"}
           </button>
         </form>

@@ -1314,6 +1314,64 @@ button {
   margin-bottom: 16px;
 }
 
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding-top: clamp(24px, 10vh, 72px);
+}
+
+.profile-page__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #ffef00;
+  color: #141414;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.08);
+}
+
+.profile-avatar__initials {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.profile-page__name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.profile-page__form {
+  width: 100%;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.profile-page__save {
+  margin-top: 8px;
+}
+
 .page-head {
   display: flex;
   align-items: flex-start;
