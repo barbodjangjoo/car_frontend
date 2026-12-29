@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth";
 import { Topbar } from "./components/Topbar";
 import { Garage } from "./pages/Garage";
+import { GarageCarDetail } from "./pages/GarageCarDetail";
 import { Home } from "./pages/Home";
 import { Household } from "./pages/Household";
 import { Login } from "./pages/Login";
@@ -16,6 +17,7 @@ export function App() {
   const path = location.pathname;
   const appPanel =
     path === "/garage" ||
+    path.startsWith("/garage/") ||
     path === "/household" ||
     path === "/profile" ||
     (path === "/mechanics" && ready && signedIn);
@@ -29,6 +31,7 @@ export function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/garage" element={<Garage />} />
+        <Route path="/garage/:carId" element={<GarageCarDetail />} />
         <Route path="/household" element={<Household />} />
         <Route path="/mechanics" element={<Mechanics />} />
         <Route path="/profile" element={<Profile />} />

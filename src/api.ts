@@ -12,6 +12,15 @@ export type User = {
   email?: string | null;
 };
 
+export type CarService = {
+  id: string;
+  service_type: string;
+  service_date: string;
+  service_mileage: number;
+  service_cost: string;
+  service_notes: string | null;
+};
+
 export type UserCar = {
   id: string;
   car: string;
@@ -23,6 +32,7 @@ export type UserCar = {
   model_year: number;
   plate_number: string;
   serial_number: string | null;
+  services?: CarService[];
 };
 
 export type CatalogCar = {
@@ -263,6 +273,10 @@ export function deleteUserCar(id: string) {
   });
 }
 
+export function getCarServices(carId: string) {
+  return request<CarService[]>(`/api/car/services/${carId}/`);
+}
+
 export function getHouseholds() {
   return request<Household[]>("/api/households/");
 }
@@ -390,6 +404,26 @@ export function householdForCar(car: UserCar, households: Household[]) {
 
 export function formatNumber(value: number) {
   return new Intl.NumberFormat("fa-IR").format(value);
+}
+
+export function formatDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  return new Intl.DateTimeFormat("fa-IR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
+
+export function formatMoney(value: string | number) {
+  const amount = typeof value === "string" ? Number(value) : value;
+  if (!Number.isFinite(amount)) {
+    return String(value);
+  }
+  return new Intl.NumberFormat("fa-IR").format(amount);
 }
 
 export const GEARBOX_LABELS: Record<string, string> = {

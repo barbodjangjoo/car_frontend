@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Check, Pencil, X } from "lucide-react";
 import { formatNumber, updateUserCar, type UserCar } from "../api";
 import { normalizeDigits } from "../lib/phone";
@@ -9,6 +10,7 @@ type GarageCarCardProps = {
 };
 
 export function GarageCarCard({ car, onUpdated }: GarageCarCardProps) {
+  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -50,20 +52,46 @@ export function GarageCarCard({ car, onUpdated }: GarageCarCardProps) {
     }
   }
 
+  function openDetail() {
+    if (!editing) {
+      navigate(`/garage/${car.id}`);
+    }
+  }
+
   return (
-    <article className="garage-car-card">
+    <article
+      className={`garage-car-card${editing ? "" : " garage-car-card--clickable"}`}
+      onClick={openDetail}
+      onKeyDown={(event) => {
+        if (editing) {
+          return;
+        }
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openDetail();
+        }
+      }}
+      role={editing ? undefined : "button"}
+      tabIndex={editing ? undefined : 0}
+    >
       <div className="garage-car-card__head">
         {!editing ? (
           <button
             className="garage-car-card__edit"
             type="button"
             aria-label="بروزرسانی خودرو"
-            onClick={() => setEditing(true)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setEditing(true);
+            }}
           >
             <Pencil size={16} strokeWidth={2} />
           </button>
         ) : (
-          <div className="garage-car-card__edit-actions">
+          <div
+            className="garage-car-card__edit-actions"
+            onClick={(event) => event.stopPropagation()}
+          >
             <button
               className="garage-car-card__edit garage-car-card__edit--save"
               type="submit"
@@ -78,7 +106,10 @@ export function GarageCarCard({ car, onUpdated }: GarageCarCardProps) {
               type="button"
               disabled={pending}
               aria-label="انصراف"
-              onClick={closeEdit}
+              onClick={(event) => {
+                event.stopPropagation();
+                closeEdit();
+              }}
             >
               <X size={16} strokeWidth={2} />
             </button>
@@ -91,6 +122,7 @@ export function GarageCarCard({ car, onUpdated }: GarageCarCardProps) {
           id={`garage-car-form-${car.id}`}
           className="garage-car-card__form"
           onSubmit={onSubmit}
+          onClick={(event) => event.stopPropagation()}
         >
           <label className="garage-car-card__field">
             <span>نام</span>
