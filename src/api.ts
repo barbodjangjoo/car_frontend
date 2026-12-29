@@ -285,10 +285,13 @@ export function getHouseholdMembers(id: string) {
   return request<HouseholdMember[]>(`/api/households/${id}/members/`);
 }
 
-export function removeHouseholdMember(householdId: string, userId: number) {
-  return request<void>(`/api/households/${householdId}/members/${userId}/delete/`, {
-    method: "DELETE",
-  });
+export function removeHouseholdMember(householdId: string, memberId: string) {
+  return request<void>(
+    `/api/households/${householdId}/members/${memberId}/delete/`,
+    {
+      method: "DELETE",
+    },
+  );
 }
 
 export function getHouseholdInvites(householdId: string) {
