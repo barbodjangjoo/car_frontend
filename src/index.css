@@ -958,6 +958,10 @@ button {
   min-height: calc(100dvh - var(--header));
 }
 
+.garage-app-shell .garage {
+  min-height: 100dvh;
+}
+
 .sidebar {
   background: var(--surface);
   border-inline-end: 1px solid var(--hairline);
@@ -1006,6 +1010,73 @@ button {
 
 .garage-main {
   padding: 24px 32px 48px;
+}
+
+.garage-main--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: calc(100dvh - var(--header) - 64px);
+  text-align: center;
+  padding-bottom: 24px;
+}
+
+.garage-app-shell .garage-main--empty {
+  min-height: calc(100dvh - 64px);
+}
+
+.garage-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  max-width: 360px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.garage-empty-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--secondary);
+}
+
+.garage-empty-dock {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  margin-top: auto;
+  padding-inline: 4px;
+}
+
+.garage-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffef00;
+  color: #141414;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  transition: transform 0.15s var(--ease), filter 0.15s var(--ease);
+}
+
+.garage-add-btn:hover {
+  filter: brightness(0.97);
+}
+
+.garage-add-btn:active {
+  transform: scale(0.99);
 }
 
 .garage-main h1 {

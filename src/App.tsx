@@ -11,12 +11,13 @@ export function App() {
   const location = useLocation();
   const home = location.pathname === "/";
   const login = location.pathname === "/login";
+  const garageApp = location.pathname === "/garage";
 
   return (
     <div
-      className={`app-shell${home ? " home-shell" : ""}${login ? " login-shell" : ""}`}
+      className={`app-shell${home ? " home-shell" : ""}${login ? " login-shell" : ""}${garageApp ? " garage-app-shell" : ""}`}
     >
-      {!login ? <Topbar overlay={home} /> : null}
+      {!login && !garageApp ? <Topbar overlay={home} /> : null}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
