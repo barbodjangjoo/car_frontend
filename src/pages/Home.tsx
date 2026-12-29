@@ -22,6 +22,7 @@ import {
 } from "../api";
 import { useAuth } from "../auth";
 import { Plate } from "../components/Plate";
+import { SelectField } from "../components/SelectField";
 
 type SearchState = {
   company: string;
@@ -207,59 +208,52 @@ export function Home() {
 
         <form className="home-search" onSubmit={onSearch}>
           <div className="home-search-grid">
-            <label className="home-select">
-              <span>شرکت</span>
-              <select
-                value={draft.company}
-                onChange={(event) =>
-                  setDraft((current) => ({
-                    ...current,
-                    company: event.target.value,
-                    model: "",
-                  }))
-                }
-              >
-                <option value="">همه شرکت‌ها</option>
-                {companies.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="home-select">
-              <span>مدل</span>
-              <select
-                value={draft.model}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, model: event.target.value }))
-                }
-              >
-                <option value="">همه مدل‌ها</option>
-                {models.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="home-select">
-              <span>سال</span>
-              <select
-                value={draft.year}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, year: event.target.value }))
-                }
-                disabled={!signedIn}
-              >
-                <option value="">{signedIn ? "همه سال‌ها" : "پس از ورود"}</option>
-                {years.map((item) => (
-                  <option key={item} value={item}>
-                    {formatNumber(Number(item))}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label="شرکت"
+              hideLabel
+              tone="soft"
+              value={draft.company}
+              placeholder="همه شرکت‌ها"
+              onChange={(company) =>
+                setDraft((current) => ({
+                  ...current,
+                  company,
+                  model: "",
+                }))
+              }
+              options={[
+                { value: "", label: "همه شرکت‌ها" },
+                ...companies.map((item) => ({ value: item, label: item })),
+              ]}
+            />
+            <SelectField
+              label="مدل"
+              hideLabel
+              tone="soft"
+              value={draft.model}
+              placeholder="همه مدل‌ها"
+              onChange={(model) => setDraft((current) => ({ ...current, model }))}
+              options={[
+                { value: "", label: "همه مدل‌ها" },
+                ...models.map((item) => ({ value: item, label: item })),
+              ]}
+            />
+            <SelectField
+              label="سال"
+              hideLabel
+              tone="soft"
+              value={draft.year}
+              placeholder={signedIn ? "همه سال‌ها" : "پس از ورود"}
+              disabled={!signedIn}
+              onChange={(year) => setDraft((current) => ({ ...current, year }))}
+              options={[
+                { value: "", label: signedIn ? "همه سال‌ها" : "پس از ورود" },
+                ...years.map((item) => ({
+                  value: item,
+                  label: formatNumber(Number(item)),
+                })),
+              ]}
+            />
             <label className="home-range">
               <span>کارکرد</span>
               <div>
@@ -291,42 +285,39 @@ export function Home() {
                 />
               </div>
             </label>
-            <label className="home-select">
-              <span>رنگ</span>
-              <select
-                value={draft.color}
-                disabled={!signedIn}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, color: event.target.value }))
-                }
-              >
-                <option value="">{signedIn ? "همه رنگ‌ها" : "پس از ورود"}</option>
-                {colors.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="home-select">
-              <span>گیربکس</span>
-              <select
-                value={draft.gearbox}
-                onChange={(event) =>
-                  setDraft((current) => ({
-                    ...current,
-                    gearbox: event.target.value,
-                  }))
-                }
-              >
-                <option value="">همه گیربکس‌ها</option>
-                {gearboxes.map((item) => (
-                  <option key={item} value={item}>
-                    {GEARBOX_LABELS[item] || item}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label="رنگ"
+              hideLabel
+              tone="soft"
+              value={draft.color}
+              placeholder={signedIn ? "همه رنگ‌ها" : "پس از ورود"}
+              disabled={!signedIn}
+              onChange={(color) => setDraft((current) => ({ ...current, color }))}
+              options={[
+                { value: "", label: signedIn ? "همه رنگ‌ها" : "پس از ورود" },
+                ...colors.map((item) => ({ value: item, label: item })),
+              ]}
+            />
+            <SelectField
+              label="گیربکس"
+              hideLabel
+              tone="soft"
+              value={draft.gearbox}
+              placeholder="همه گیربکس‌ها"
+              onChange={(gearbox) =>
+                setDraft((current) => ({
+                  ...current,
+                  gearbox,
+                }))
+              }
+              options={[
+                { value: "", label: "همه گیربکس‌ها" },
+                ...gearboxes.map((item) => ({
+                  value: item,
+                  label: GEARBOX_LABELS[item] || item,
+                })),
+              ]}
+            />
           </div>
           <button className="btn btn-search" type="submit">
             جستجو

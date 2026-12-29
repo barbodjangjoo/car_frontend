@@ -1,15 +1,15 @@
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { createUserCar, getCatalogCars, type CatalogCar } from "../api";
+import { catalogLabel } from "../lib/catalog";
+import { rankBySearch, uniqueRanked } from "../lib/textMatch";
+import { CatalogSearchField } from "./CatalogSearchField";
+import { SelectField } from "./SelectField";
 
 type AddCarFormProps = {
   adderRole?: string;
   onCancel: () => void;
   onCreated: () => void;
 };
-
-function unique(values: string[]) {
-  return [...new Set(values.filter(Boolean))];
-}
 
 export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) {
   const [catalog, setCatalog] = useState<CatalogCar[]>([]);
@@ -33,23 +33,39 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
       });
   }, []);
 
-  const filtered = useMemo(() => {
-    const needle = query.trim();
-    if (!needle) {
-      return catalog;
-    }
-    return catalog.filter((item) =>
-      `${item.company} ${item.model} ${item.trim ?? ""}`.includes(needle),
-    );
+  const rankedCatalog = useMemo(() => {
+    return rankBySearch(catalog, catalogLabel, query);
   }, [catalog, query]);
 
-  const companies = unique(filtered.map((item) => item.company));
-  const models = unique(
-    filtered.filter((item) => item.company === company).map((item) => item.model),
-  );
-  const trims = filtered.filter(
-    (item) => item.company === company && item.model === model,
-  );
+  const companies = useMemo(() => {
+    return uniqueRanked(rankedCatalog.map((item) => item.company));
+  }, [rankedCatalog]);
+
+  const models = useMemo(() => {
+    return uniqueRanked(
+      rankedCatalog
+        .filter((item) => item.company === company)
+        .map((item) => item.model),
+    );
+  }, [rankedCatalog, company]);
+
+  const trims = useMemo(() => {
+    return rankedCatalog.filter(
+      (item) => item.company === company && item.model === model,
+    );
+  }, [rankedCatalog, company, model]);
+
+  function resetSelection() {
+    setCompany("");
+    setModel("");
+    setCarId("");
+  }
+
+  function applyCatalogCar(car: CatalogCar) {
+    setCompany(car.company);
+    setModel(car.model);
+    setCarId(car.id);
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -83,77 +99,63 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
         <p className="hint">این خودرو با نقش {adderRole} در خانه شما ثبت می‌شود</p>
       ) : null}
       <div className="field">
-        <label htmlFor="car-search">جستجو در فهرست</label>
-        <input
+        <CatalogSearchField
           id="car-search"
+          catalog={catalog}
           value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setCompany("");
-            setModel("");
-            setCarId("");
+          onChange={(next) => {
+            setQuery(next);
+            resetSelection();
           }}
-          placeholder="شرکت یا مدل"
+          onPick={applyCatalogCar}
         />
       </div>
-      <div className="field">
-        <label htmlFor="car-company">شرکت</label>
-        <select
-          id="car-company"
-          value={company}
-          onChange={(event) => {
-            setCompany(event.target.value);
-            setModel("");
+      <SelectField
+        label="شرکت"
+        id="car-company"
+        value={company}
+        placeholder="انتخاب شرکت"
+        onChange={(next) => {
+          setCompany(next);
+          setModel("");
+          setCarId("");
+        }}
+        options={[
+          { value: "", label: "انتخاب شرکت" },
+          ...companies.map((item) => ({ value: item, label: item })),
+        ]}
+      />
+      <div className="field-row">
+        <SelectField
+          label="مدل"
+          id="car-model"
+          value={model}
+          placeholder="انتخاب مدل"
+          disabled={!company}
+          onChange={(next) => {
+            setModel(next);
             setCarId("");
           }}
-          required
-        >
-          <option value="">انتخاب شرکت</option>
-          {companies.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="field-row">
-        <div className="field">
-          <label htmlFor="car-model">مدل</label>
-          <select
-            id="car-model"
-            value={model}
-            onChange={(event) => {
-              setModel(event.target.value);
-              setCarId("");
-            }}
-            required
-            disabled={!company}
-          >
-            <option value="">انتخاب مدل</option>
-            {models.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="car-trim">تیپ</label>
-          <select
-            id="car-trim"
-            value={carId}
-            onChange={(event) => setCarId(event.target.value)}
-            required
-            disabled={!model}
-          >
-            <option value="">انتخاب تیپ</option>
-            {trims.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.trim || "بدون تیپ"}
-              </option>
-            ))}
-          </select>
-        </div>
+          options={[
+            { value: "", label: "انتخاب مدل" },
+            ...models.map((item) => ({ value: item, label: item })),
+          ]}
+        />
+        <SelectField
+          label="تیپ"
+          id="car-trim"
+          value={carId}
+          placeholder="انتخاب تیپ"
+          disabled={!model}
+          onChange={setCarId}
+          options={[
+            { value: "", label: "انتخاب تیپ" },
+            ...trims.map((item) => ({
+              value: item.id,
+              label: item.trim || "بدون تیپ",
+            })),
+          ]}
+        />
       </div>
       <div className="field">
         <label htmlFor="car-title">نام خودرو</label>
