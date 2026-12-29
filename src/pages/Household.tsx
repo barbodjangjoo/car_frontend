@@ -1,55 +1,33 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  acceptInvite,
-  cancelHouseholdInvite,
   createHousehold,
-  createHouseholdInvite,
-  declineInvite,
-  getHouseholdInvites,
   getHouseholds,
-  getMyInvites,
   personName,
   removeHouseholdMember,
   roleLabel,
   updateHousehold,
   type Household as HouseholdType,
-  type HouseholdInvite,
 } from "../api";
 import { useAuth } from "../auth";
 import { GarageShell } from "../components/GarageShell";
-import { normalizePhoneDigits } from "../lib/phone";
 
 export function Household() {
   const navigate = useNavigate();
   const { user, signedIn, ready } = useAuth();
   const [households, setHouseholds] = useState<HouseholdType[]>([]);
-  const [myInvites, setMyInvites] = useState<HouseholdInvite[]>([]);
-  const [sentInvites, setSentInvites] = useState<Record<string, HouseholdInvite[]>>(
-    {},
-  );
   const [names, setNames] = useState<Record<string, string>>({});
-  const [invitePhones, setInvitePhones] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    const [nextHouseholds, nextInvites] = await Promise.all([
-      getHouseholds(),
-      getMyInvites(),
-    ]);
+    const nextHouseholds = await getHouseholds();
     setHouseholds(nextHouseholds);
-    setMyInvites(nextInvites);
     setNames(
       Object.fromEntries(nextHouseholds.map((item) => [item.id, item.name || ""])),
     );
-    const owned = nextHouseholds.filter((item) => item.my_role === "owner");
-    const inviteEntries = await Promise.all(
-      owned.map(async (item) => [item.id, await getHouseholdInvites(item.id)] as const),
-    );
-    setSentInvites(Object.fromEntries(inviteEntries));
   }
 
   useEffect(() => {
@@ -96,11 +74,7 @@ export function Household() {
     }
   }
 
-  const empty =
-    !loading &&
-    !error &&
-    households.length === 0 &&
-    myInvites.length === 0;
+  const empty = !loading && !error && households.length === 0;
 
   return (
     <GarageShell>
@@ -129,55 +103,16 @@ export function Household() {
           </>
         ) : (
           <div className="garage-list household-list">
-            {myInvites.length > 0 ? (
-              <section className="profile-card household-card">
-                <h2 className="card-title">دعوت‌های دریافتی</h2>
-                <ul className="home-invite-list">
-                  {myInvites.map((invite) => (
-                    <li key={invite.id}>
-                      <div>
-                        <strong>{invite.household_name || "خانه مشترک"}</strong>
-                        <p>
-                          از <bdi>{invite.invited_by_phone_number}</bdi>
-                        </p>
-                      </div>
-                      <div className="form-actions">
-                        <button
-                          className="btn btn-primary"
-                          type="button"
-                          disabled={pending}
-                          onClick={() =>
-                            runAction(async () => {
-                              await acceptInvite(invite.id);
-                            }, "دعوت پذیرفته شد")
-                          }
-                        >
-                          پذیرش
-                        </button>
-                        <button
-                          className="btn btn-secondary"
-                          type="button"
-                          disabled={pending}
-                          onClick={() =>
-                            runAction(async () => {
-                              await declineInvite(invite.id);
-                            }, "دعوت رد شد")
-                          }
-                        >
-                          رد
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
             {households.map((household) => {
               const isOwner = household.my_role === "owner";
-              const pendingInvites = (sentInvites[household.id] ?? []).filter(
-                (invite) => invite.status === "pending",
-              );
+              const myMembership =
+                household.members.find((member) => member.user_id === user?.id) ??
+                (household.my_member_id
+                  ? household.members.find(
+                      (member) => member.id === household.my_member_id,
+                    )
+                  : null);
+
               return (
                 <section className="profile-card household-card" key={household.id}>
                   <h2 className="card-title">{household.name || "خانه مشترک"}</h2>
@@ -238,7 +173,7 @@ export function Household() {
                               runAction(async () => {
                                 await removeHouseholdMember(
                                   household.id,
-                                  member.user_id,
+                                  member.id,
                                 );
                               }, "عضو حذف شد")
                             }
@@ -250,93 +185,17 @@ export function Household() {
                     ))}
                   </ul>
 
-                  {isOwner ? (
-                    <>
-                      <form
-                        className="home-household-form"
-                        onSubmit={(event: FormEvent) => {
-                          event.preventDefault();
-                          runAction(async () => {
-                            await createHouseholdInvite(
-                              household.id,
-                              normalizePhoneDigits(invitePhones[household.id] ?? ""),
-                            );
-                            setInvitePhones((current) => ({
-                              ...current,
-                              [household.id]: "",
-                            }));
-                          }, "دعوت ارسال شد");
-                        }}
-                      >
-                        <label className="field">
-                          <span>افزودن عضو با موبایل</span>
-                          <input
-                            dir="ltr"
-                            inputMode="numeric"
-                            placeholder="09120000000"
-                            value={invitePhones[household.id] ?? ""}
-                            onChange={(event) =>
-                              setInvitePhones((current) => ({
-                                ...current,
-                                [household.id]: normalizePhoneDigits(
-                                  event.target.value,
-                                ),
-                              }))
-                            }
-                            required
-                          />
-                        </label>
-                        <button
-                          className="btn btn-primary"
-                          type="submit"
-                          disabled={pending}
-                        >
-                          ارسال دعوت
-                        </button>
-                      </form>
-                      {pendingInvites.length > 0 ? (
-                        <ul className="home-invite-list">
-                          {pendingInvites.map((invite) => (
-                            <li key={invite.id}>
-                              <div>
-                                <strong>
-                                  <bdi>{invite.phone_number}</bdi>
-                                </strong>
-                                <p>
-                                  {invite.is_expired
-                                    ? "منقضی شده"
-                                    : "در انتظار پاسخ"}
-                                </p>
-                              </div>
-                              <button
-                                className="btn btn-secondary"
-                                type="button"
-                                disabled={pending}
-                                onClick={() =>
-                                  runAction(async () => {
-                                    await cancelHouseholdInvite(
-                                      household.id,
-                                      invite.id,
-                                    );
-                                  }, "دعوت لغو شد")
-                                }
-                              >
-                                لغو دعوت
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </>
-                  ) : household.my_role === "member" ? (
+                  {household.my_role === "member" && myMembership ? (
                     <button
                       className="btn btn-secondary"
                       type="button"
                       disabled={pending}
                       onClick={() =>
                         runAction(async () => {
-                          if (!user) return;
-                          await removeHouseholdMember(household.id, user.id);
+                          await removeHouseholdMember(
+                            household.id,
+                            myMembership.id,
+                          );
                         }, "از خانه خارج شدید")
                       }
                     >

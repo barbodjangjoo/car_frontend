@@ -553,7 +553,7 @@ export function Home() {
                           async () => {
                             await removeHouseholdMember(
                               household.id,
-                              member.user_id,
+                              member.id,
                             );
                           },
                           "عضو حذف شد",
@@ -641,7 +641,11 @@ export function Home() {
                   runAction(
                     async () => {
                       if (!user) return;
-                      await removeHouseholdMember(household.id, user.id);
+                      const mine = household.members.find(
+                        (item) => item.user_id === user.id,
+                      );
+                      if (!mine) return;
+                      await removeHouseholdMember(household.id, mine.id);
                     },
                     "از خانه خارج شدید",
                   )
