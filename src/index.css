@@ -1100,6 +1100,46 @@ button {
   text-align: center;
 }
 
+.auth-otp {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.auth-otp__cell {
+  width: 46px;
+  height: 56px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  caret-color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 16px 40px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.auth-otp__cell:focus {
+  outline: none;
+  border-color: rgb(255 107 138 / 0.65);
+  background: rgb(255 255 255 / 0.16);
+}
+
+.auth-otp__cell:disabled {
+  opacity: 0.65;
+}
+
 .auth-input {
   height: 52px;
   padding: 0 16px;

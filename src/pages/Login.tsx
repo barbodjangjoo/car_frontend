@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { requestOtp, verifyOtp } from "../api";
 import { useAuth } from "../auth";
 import loginBg from "../assets/login-bg.jpg";
+import { OtpCodeInput } from "../components/OtpCodeInput";
 import {
   IRAN_MOBILE_API_REGEX,
   isValidIranMobile,
@@ -46,6 +47,7 @@ export function Login() {
         setPhone(normalizedPhone);
         const result = await requestOtp(normalizedPhone);
         setMessage(result.detail);
+        setCode("");
         setStep("code");
       } else {
         const result = await verifyOtp(normalizedPhone, normalizedCode);
@@ -110,18 +112,7 @@ export function Login() {
               required
             />
           ) : (
-            <input
-              id="code"
-              className="auth-input auth-input--hero"
-              dir="ltr"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="کد تأیید"
-              aria-label="کد تأیید"
-              value={code}
-              onChange={(event) => setCode(normalizeOtpCode(event.target.value))}
-              required
-            />
+            <OtpCodeInput value={code} onChange={setCode} disabled={pending} />
           )}
           <p className="auth-caption">{caption}</p>
           {message ? <p className="auth-caption auth-caption--hint">{message}</p> : null}
