@@ -7,6 +7,7 @@ import { GarageAddService } from "./pages/GarageAddService";
 import { GarageServiceDetail } from "./pages/GarageServiceDetail";
 import { Home } from "./pages/Home";
 import { Household } from "./pages/Household";
+import { HouseholdDetail } from "./pages/HouseholdDetail";
 import { Login } from "./pages/Login";
 import { Mechanics } from "./pages/Mechanics";
 import { Profile } from "./pages/Profile";
@@ -21,6 +22,7 @@ export function App() {
     path === "/garage" ||
     path.startsWith("/garage/") ||
     path === "/household" ||
+    path.startsWith("/household/") ||
     path === "/profile" ||
     (path === "/mechanics" && ready && signedIn);
 
@@ -40,6 +42,7 @@ export function App() {
           element={<GarageServiceDetail />}
         />
         <Route path="/household" element={<Household />} />
+        <Route path="/household/:householdId" element={<HouseholdDetail />} />
         <Route path="/mechanics" element={<Mechanics />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />

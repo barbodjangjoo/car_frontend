@@ -85,6 +85,19 @@ export type HouseholdInvite = {
   is_expired: boolean;
 };
 
+export type HouseholdInviteLink = {
+  id: string;
+  household: string;
+  household_name: string;
+  owner_phone_number: string;
+  token: string;
+  invite_url: string;
+  qr_svg: string;
+  status: string;
+  is_expired: boolean;
+  expires_at: string | null;
+};
+
 export type MechanicStaff = {
   id: number;
   user_id: number;
@@ -307,6 +320,14 @@ export function deleteCarService(serviceId: string) {
 
 export function getHouseholds() {
   return request<Household[]>("/api/households/");
+}
+
+export function getHousehold(id: string) {
+  return request<Household>(`/api/households/${id}/`);
+}
+
+export function getHouseholdInvite(householdId: string) {
+  return request<HouseholdInviteLink>(`/api/households/${householdId}/invite/`);
 }
 
 export function createHousehold(name = "") {
