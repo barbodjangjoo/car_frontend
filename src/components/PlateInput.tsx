@@ -24,6 +24,7 @@ export function PlateInput({ value, onChange, disabled = false }: PlateInputProp
   const letterRef = useRef<HTMLSelectElement>(null);
   const threeRef = useRef<HTMLInputElement>(null);
   const regionRef = useRef<HTMLInputElement>(null);
+  const serialRef = useRef<HTMLInputElement>(null);
 
   function patch(update: Partial<PlateParts>) {
     onChange({ ...parts, ...update });
@@ -35,11 +36,12 @@ export function PlateInput({ value, onChange, disabled = false }: PlateInputProp
         پلاک خودرو
       </p>
       <div
-        className="plate plate-input__plate"
+        className="plate-frame plate-frame--serial plate-input__plate"
         dir="ltr"
         role="group"
         aria-labelledby={`${baseId}-label`}
       >
+        <div className="plate">
         <div className="plate-band" aria-hidden>
           <span>I.R.</span>
           <span>IRAN</span>
@@ -117,6 +119,26 @@ export function PlateInput({ value, onChange, disabled = false }: PlateInputProp
             onChange={(event) => {
               const region = normalizePlateDigits(event.target.value, 2);
               patch({ region });
+              if (region.length === 2) {
+                focusRef(serialRef);
+              }
+            }}
+          />
+        </div>
+        </div>
+        <div className="plate-serial">
+          <input
+            ref={serialRef}
+            className="plate-input__cell plate-input__cell--serial"
+            inputMode="numeric"
+            autoComplete="off"
+            disabled={disabled}
+            maxLength={2}
+            placeholder="سریال"
+            aria-label="سریال پلاک"
+            value={parts.serial}
+            onChange={(event) => {
+              patch({ serial: normalizePlateDigits(event.target.value, 2) });
             }}
           />
         </div>

@@ -415,7 +415,10 @@ export function Home() {
                           </p>
                           <h3>{car.title || "خودرو بدون نام"}</h3>
                         </div>
-                        <Plate value={car.plate_number} />
+                        <Plate
+                          value={car.plate_number}
+                          serialNumber={car.serial_number}
+                        />
                       </div>
                       <dl className="car-meta">
                         <div>

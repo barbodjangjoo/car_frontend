@@ -720,7 +720,102 @@ button {
 }
 
 .garage-car-detail__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 8px;
+}
+
+.garage-car-detail__pager {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.garage-car-detail__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.garage-car-detail__section-head h2 {
+  margin: 0;
+}
+
+.garage-car-detail__add-service {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffef00;
+  color: #141414;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  transition: filter 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.garage-car-detail__add-service:hover {
+  filter: brightness(0.97);
+}
+
+.garage-car-detail__add-service:active {
+  transform: scale(0.98);
+}
+
+.garage-car-detail__swipe-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.add-service-form {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--raised);
+}
+
+.add-service-form textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.add-service-form__actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.add-service-form__actions .garage-add-btn {
+  flex: 1;
+}
+
+.add-service-form__cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--secondary);
 }
 
 .garage-car-detail__back {
@@ -1087,16 +1182,48 @@ button {
   font-weight: 500;
 }
 
+.plate-frame {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  direction: ltr;
+}
+
+.plate-frame--serial .plate {
+  border-bottom: none;
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+}
+
 .plate {
   display: grid;
   grid-template-columns: 28px 1fr 36px;
   min-width: 196px;
+  width: 100%;
   height: 44px;
   border: 1.5px solid #1a1a1a;
   border-radius: 6px;
   overflow: hidden;
   background: #f7f7f4;
   direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+
+.plate-serial {
+  display: grid;
+  place-items: center;
+  min-height: 20px;
+  padding: 2px 10px;
+  border: 1.5px solid #1a1a1a;
+  border-block-start: 1px solid #1a1a1a;
+  border-radius: 0 0 6px 6px;
+  background: #f7f7f4;
+  color: #111;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1147,6 +1274,19 @@ button {
 .plate-input__plate {
   width: 100%;
   max-width: 280px;
+}
+
+.plate-input__cell--serial {
+  width: 100%;
+  min-height: 18px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 .plate-input__cell {
@@ -2025,6 +2165,10 @@ button {
   .car-card-top {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .plate-frame {
+    width: 100%;
   }
 
   .plate {

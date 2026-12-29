@@ -277,6 +277,21 @@ export function getCarServices(carId: string) {
   return request<CarService[]>(`/api/car/services/${carId}/`);
 }
 
+export type CarServiceWrite = {
+  service_type: string;
+  service_date: string;
+  service_mileage: number;
+  service_cost: string;
+  service_notes?: string | null;
+};
+
+export function createCarService(carId: string, payload: CarServiceWrite) {
+  return request<CarService>(`/api/car/services/${carId}/create/`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function getHouseholds() {
   return request<Household[]>("/api/households/");
 }

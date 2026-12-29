@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import {
   formatDate,
   formatMoney,
@@ -13,19 +13,41 @@ import {
   type UserCar,
 } from "../api";
 import { useAuth } from "../auth";
+import { AddServiceForm } from "../components/AddServiceForm";
 import { Plate } from "../components/Plate";
 import { GarageShell } from "../components/GarageShell";
+import { useHorizontalSwipe } from "../hooks/useHorizontalSwipe";
 import { catalogLabel } from "../lib/catalog";
+
+function sortServices(list: CarService[]) {
+  return [...list].sort((a, b) => b.service_date.localeCompare(a.service_date));
+}
 
 export function GarageCarDetail() {
   const { carId } = useParams<{ carId: string }>();
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLElement>(null);
   const { signedIn, ready } = useAuth();
   const [car, setCar] = useState<UserCar | null>(null);
+  const [carIds, setCarIds] = useState<string[]>([]);
   const [catalog, setCatalog] = useState<CatalogCar | null>(null);
   const [services, setServices] = useState<CarService[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [addingService, setAddingService] = useState(false);
+  const [mobileView, setMobileView] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 860px)").matches
+      : false,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 860px)");
+    const onChange = () => setMobileView(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     if (!ready) {
@@ -43,6 +65,7 @@ export function GarageCarDetail() {
     setError("");
     Promise.all([getUserCars(), getCatalogCars(), getCarServices(carId)])
       .then(([cars, catalogCars, nextServices]) => {
+        setCarIds(cars.map((item) => item.id));
         const match = cars.find((item) => item.id === carId) ?? null;
         if (!match) {
           setError("خودرو پیدا نشد");
@@ -52,15 +75,39 @@ export function GarageCarDetail() {
         setCar(match);
         setCatalog(catalogCars.find((item) => item.id === match.car) ?? null);
         const fromList = match.services?.length ? match.services : nextServices;
-        setServices(
-          [...fromList].sort((a, b) => b.service_date.localeCompare(a.service_date)),
-        );
+        setServices(sortServices(fromList));
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : "بارگذاری انجام نشد");
       })
       .finally(() => setLoading(false));
   }, [carId, navigate, ready, signedIn]);
+
+  const carIndex = carId ? carIds.indexOf(carId) : -1;
+
+  const goBack = useCallback(() => {
+    navigate("/garage");
+  }, [navigate]);
+
+  const goNextCar = useCallback(() => {
+    if (carIndex >= 0 && carIndex < carIds.length - 1) {
+      navigate(`/garage/${carIds[carIndex + 1]}`);
+    }
+  }, [carIds, carIndex, navigate]);
+
+  const goPrevCar = useCallback(() => {
+    if (carIndex > 0) {
+      navigate(`/garage/${carIds[carIndex - 1]}`);
+    } else {
+      goBack();
+    }
+  }, [carIds, carIndex, goBack, navigate]);
+
+  useHorizontalSwipe(mainRef, {
+    enabled: mobileView && !addingService && !loading && Boolean(car),
+    onSwipeLeft: goNextCar,
+    onSwipeRight: goPrevCar,
+  });
 
   const heading = useMemo(() => {
     if (!car) {
@@ -76,17 +123,29 @@ export function GarageCarDetail() {
     return "خودرو";
   }, [car, catalog]);
 
+  function onServiceCreated(service: CarService) {
+    setServices((current) => sortServices([service, ...current]));
+    setAddingService(false);
+  }
+
   if (!carId) {
     return <Navigate to="/garage" replace />;
   }
 
   return (
     <GarageShell>
-      <main className="garage-main garage-car-detail">
+      <main ref={mainRef} className="garage-main garage-car-detail">
         <header className="garage-car-detail__top">
           <Link to="/garage" className="garage-car-detail__back" aria-label="بازگشت به گاراژ">
             <ChevronRight size={22} strokeWidth={2} aria-hidden />
           </Link>
+          {mobileView && carIds.length > 1 && carIndex >= 0 ? (
+            <p className="garage-car-detail__pager">
+              <bdi>
+                {carIndex + 1} / {carIds.length}
+              </bdi>
+            </p>
+          ) : null}
         </header>
 
         {loading ? <p className="hint">در حال بارگذاری</p> : null}
@@ -99,7 +158,7 @@ export function GarageCarDetail() {
               {catalog ? (
                 <p className="garage-car-detail__model">{catalogLabel(catalog)}</p>
               ) : null}
-              <Plate value={car.plate_number} />
+              <Plate value={car.plate_number} serialNumber={car.serial_number} />
             </div>
 
             <section className="garage-car-detail__section" aria-labelledby="car-specs-heading">
@@ -145,10 +204,34 @@ export function GarageCarDetail() {
             </section>
 
             <section className="garage-car-detail__section" aria-labelledby="car-services-heading">
-              <h2 id="car-services-heading">سرویس‌ها</h2>
-              {services.length === 0 ? (
+              <div className="garage-car-detail__section-head">
+                <h2 id="car-services-heading">سرویس‌ها</h2>
+                {!addingService ? (
+                  <button
+                    className="garage-car-detail__add-service"
+                    type="button"
+                    onClick={() => setAddingService(true)}
+                  >
+                    <Plus size={16} strokeWidth={2} aria-hidden />
+                    افزودن
+                  </button>
+                ) : null}
+              </div>
+
+              {addingService ? (
+                <AddServiceForm
+                  carId={car.id}
+                  defaultMileage={car.mileage}
+                  onCancel={() => setAddingService(false)}
+                  onCreated={onServiceCreated}
+                />
+              ) : null}
+
+              {services.length === 0 && !addingService ? (
                 <p className="garage-car-detail__empty">هنوز سرویسی ثبت نشده است</p>
-              ) : (
+              ) : null}
+
+              {services.length > 0 ? (
                 <ul className="garage-service-list">
                   {services.map((service) => (
                     <li key={service.id} className="garage-service-card">
@@ -174,8 +257,12 @@ export function GarageCarDetail() {
                     </li>
                   ))}
                 </ul>
-              )}
+              ) : null}
             </section>
+
+            {mobileView && carIds.length > 1 ? (
+              <p className="garage-car-detail__swipe-hint">برای خودروی بعدی یا قبلی، افقی بکشید</p>
+            ) : null}
           </>
         ) : null}
       </main>
