@@ -43,24 +43,26 @@ export function GarageShell({ children }: GarageShellProps) {
         </button>
       </aside>
       {children}
-      <nav className="bottom-nav">
-        <NavLink to="/garage">
-          <Car size={16} strokeWidth={1.5} />
-          خودروها
-        </NavLink>
-        <NavLink to="/household">
-          <House size={16} strokeWidth={1.5} />
-          خانوار
-        </NavLink>
-        <NavLink to="/mechanics">
-          <Wrench size={16} strokeWidth={1.5} />
-          تعمیرگاه
-        </NavLink>
-        <NavLink to="/profile">
-          <UserRound size={16} strokeWidth={1.5} />
-          پروفایل
-        </NavLink>
-      </nav>
+      <div className="bottom-nav-dock">
+        <nav className="bottom-nav bottom-nav--glass" aria-label="ناوبری اصلی">
+          <NavLink to="/garage">
+            <Car size={18} strokeWidth={1.5} aria-hidden />
+            <span>خودروها</span>
+          </NavLink>
+          <NavLink to="/household">
+            <House size={18} strokeWidth={1.5} aria-hidden />
+            <span>خانوار</span>
+          </NavLink>
+          <NavLink to="/mechanics">
+            <Wrench size={18} strokeWidth={1.5} aria-hidden />
+            <span>تعمیرگاه</span>
+          </NavLink>
+          <NavLink to="/profile">
+            <UserRound size={18} strokeWidth={1.5} aria-hidden />
+            <span>پروفایل</span>
+          </NavLink>
+        </nav>
+      </div>
     </div>
   );
 }

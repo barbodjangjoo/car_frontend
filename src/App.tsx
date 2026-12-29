@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useAuth } from "./auth";
 import { Topbar } from "./components/Topbar";
 import { Garage } from "./pages/Garage";
 import { Home } from "./pages/Home";
@@ -9,10 +10,15 @@ import { Profile } from "./pages/Profile";
 
 export function App() {
   const location = useLocation();
+  const { signedIn, ready } = useAuth();
   const home = location.pathname === "/";
   const login = location.pathname === "/login";
+  const path = location.pathname;
   const appPanel =
-    location.pathname === "/garage" || location.pathname === "/household";
+    path === "/garage" ||
+    path === "/household" ||
+    path === "/profile" ||
+    (path === "/mechanics" && ready && signedIn);
 
   return (
     <div
