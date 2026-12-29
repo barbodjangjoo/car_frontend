@@ -691,6 +691,18 @@ button {
   width: 100%;
 }
 
+.household-main.garage-main--empty {
+  min-height: calc(100dvh - 64px);
+}
+
+.household-list .household-card {
+  margin-bottom: 0;
+}
+
+.household-card__meta {
+  margin: 0 0 16px;
+}
+
 .home-range div {
   display: grid;
   grid-template-columns: 1fr 1fr;

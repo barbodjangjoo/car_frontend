@@ -59,6 +59,7 @@ export type Household = {
   owner: number;
   owner_phone_number: string;
   is_subscribed: boolean;
+  my_member_id?: string | null;
   my_role: "owner" | "member" | null;
   members: HouseholdMember[];
 };
@@ -264,6 +265,13 @@ export function deleteUserCar(id: string) {
 
 export function getHouseholds() {
   return request<Household[]>("/api/households/");
+}
+
+export function createHousehold(name = "") {
+  return request<Household>("/api/households/", {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
 }
 
 export function updateHousehold(id: string, payload: { name: string }) {
