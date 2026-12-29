@@ -13,6 +13,7 @@ type SelectFieldProps = {
   options: SelectOption[];
   onChange: (value: string) => void;
   placeholder?: string;
+  valueLabel?: string;
   disabled?: boolean;
   hideLabel?: boolean;
   tone?: "default" | "soft";
@@ -25,6 +26,7 @@ export function SelectField({
   options,
   onChange,
   placeholder = "انتخاب کنید",
+  valueLabel,
   disabled = false,
   hideLabel = false,
   tone = "default",
@@ -36,8 +38,10 @@ export function SelectField({
   const [open, setOpen] = useState(false);
 
   const selected = options.find((option) => option.value === value);
-  const displayLabel = selected?.label ?? placeholder;
-  const isPlaceholder = !selected || selected.value === "";
+  const hasValue = Boolean(value);
+  const displayLabel =
+    selected?.label ?? (hasValue ? (valueLabel ?? value) : placeholder);
+  const isPlaceholder = !hasValue;
 
   useEffect(() => {
     if (!open) {

@@ -2,7 +2,10 @@ import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { createUserCar, getCatalogCars, type CatalogCar } from "../api";
 import { catalogLabel } from "../lib/catalog";
 import { rankBySearch, uniqueRanked } from "../lib/textMatch";
+import { normalizeDigits } from "../lib/phone";
+import { isPlateComplete, platePartsToApi, type PlateParts } from "../lib/plate";
 import { CatalogSearchField } from "./CatalogSearchField";
+import { EMPTY_PLATE, PlateInput } from "./PlateInput";
 import { SelectField } from "./SelectField";
 
 type AddCarFormProps = {
@@ -21,7 +24,7 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
   const [color, setColor] = useState("");
   const [mileage, setMileage] = useState("0");
   const [modelYear, setModelYear] = useState("");
-  const [plate, setPlate] = useState("");
+  const [plate, setPlate] = useState<PlateParts>(EMPTY_PLATE);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -33,30 +36,48 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
       });
   }, []);
 
-  const rankedCatalog = useMemo(() => {
-    if (!query.trim()) {
-      return catalog;
-    }
-    return rankBySearch(catalog, catalogLabel, query);
-  }, [catalog, query]);
+  const selectedCatalogCar = useMemo(() => {
+    return catalog.find((item) => item.id === carId) ?? null;
+  }, [catalog, carId]);
 
   const companies = useMemo(() => {
-    return uniqueRanked(rankedCatalog.map((item) => item.company));
-  }, [rankedCatalog]);
+    const pool = query.trim()
+      ? rankBySearch(catalog, catalogLabel, query)
+      : catalog;
+    const list = uniqueRanked(pool.map((item) => item.company));
+    if (company && !list.includes(company)) {
+      return [company, ...list];
+    }
+    return list;
+  }, [catalog, query, company]);
 
   const models = useMemo(() => {
-    return uniqueRanked(
-      rankedCatalog
-        .filter((item) => item.company === company)
-        .map((item) => item.model),
-    );
-  }, [rankedCatalog, company]);
+    if (!company) {
+      return [];
+    }
+    const pool = catalog.filter((item) => item.company === company);
+    const ranked = query.trim() ? rankBySearch(pool, catalogLabel, query) : pool;
+    const list = uniqueRanked(ranked.map((item) => item.model));
+    if (model && !list.includes(model)) {
+      return [model, ...list];
+    }
+    return list;
+  }, [catalog, query, company, model]);
 
   const trims = useMemo(() => {
-    return rankedCatalog.filter(
+    if (!company || !model) {
+      return [];
+    }
+    const pool = catalog.filter(
       (item) => item.company === company && item.model === model,
     );
-  }, [rankedCatalog, company, model]);
+    const ranked = query.trim() ? rankBySearch(pool, catalogLabel, query) : pool;
+    if (carId && !ranked.some((item) => item.id === carId)) {
+      const picked = catalog.find((item) => item.id === carId);
+      return picked ? [picked, ...ranked] : ranked;
+    }
+    return ranked;
+  }, [catalog, query, company, model, carId]);
 
   function resetSelection() {
     setCompany("");
@@ -77,15 +98,21 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
       setError("خودرو را از فهرست انتخاب کنید");
       return;
     }
+    if (!isPlateComplete(plate)) {
+      setError("پلاک را کامل وارد کنید");
+      return;
+    }
     setPending(true);
     try {
+      const platePayload = platePartsToApi(plate);
       await createUserCar({
         car: carId,
         title: title.trim() || undefined,
         color: color.trim(),
         mileage: Number(mileage) || 0,
         model_year: Number(modelYear),
-        plate_number: plate.trim(),
+        plate_number: platePayload.plate_number,
+        serial_number: platePayload.serial_number,
       });
       onCreated();
     } catch (err) {
@@ -152,6 +179,11 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
           id="car-trim"
           value={carId}
           placeholder="انتخاب تیپ"
+          valueLabel={
+            selectedCatalogCar
+              ? selectedCatalogCar.trim || "بدون تیپ"
+              : undefined
+          }
           disabled={!model}
           onChange={setCarId}
           options={[
@@ -179,7 +211,9 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
             dir="ltr"
             inputMode="numeric"
             value={modelYear}
-            onChange={(event) => setModelYear(event.target.value)}
+            onChange={(event) =>
+              setModelYear(normalizeDigits(event.target.value, 4))
+            }
             required
           />
         </div>
@@ -190,30 +224,21 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
             dir="ltr"
             inputMode="numeric"
             value={mileage}
-            onChange={(event) => setMileage(event.target.value)}
+            onChange={(event) =>
+              setMileage(normalizeDigits(event.target.value, 9))
+            }
           />
         </div>
       </div>
-      <div className="field-row">
-        <div className="field">
-          <label htmlFor="car-color">رنگ</label>
-          <input
-            id="car-color"
-            value={color}
-            onChange={(event) => setColor(event.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="car-plate">پلاک</label>
-          <input
-            id="car-plate"
-            dir="ltr"
-            value={plate}
-            onChange={(event) => setPlate(event.target.value)}
-            required
-          />
-        </div>
+      <div className="field">
+        <label htmlFor="car-color">رنگ</label>
+        <input
+          id="car-color"
+          value={color}
+          onChange={(event) => setColor(event.target.value)}
+        />
       </div>
+      <PlateInput value={plate} onChange={setPlate} />
       {error ? <p className="error">{error}</p> : null}
       <div className="form-actions">
         <button className="btn btn-primary" type="submit" disabled={pending}>

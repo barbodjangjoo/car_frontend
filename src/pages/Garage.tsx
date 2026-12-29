@@ -9,6 +9,7 @@ import {
 } from "../api";
 import { useAuth } from "../auth";
 import { AddCarForm } from "../components/AddCarForm";
+import { GarageCarCard } from "../components/GarageCarCard";
 import { GarageShell } from "../components/GarageShell";
 
 export function Garage() {
@@ -43,7 +44,7 @@ export function Garage() {
 
   return (
     <GarageShell>
-      <main className={`garage-main${empty ? " garage-main--empty" : ""}`}>
+      <main className={`garage-main${empty && !addingCar ? " garage-main--empty" : ""}`}>
         {error ? <p className="error">{error}</p> : null}
         {addingCar ? (
           <AddCarForm
@@ -69,7 +70,28 @@ export function Garage() {
               </button>
             </div>
           </>
-        ) : null}
+        ) : (
+          <div className="garage-list">
+            {cars.map((car) => (
+              <GarageCarCard
+                key={car.id}
+                car={car}
+                onUpdated={(next) =>
+                  setCars((current) =>
+                    current.map((item) => (item.id === next.id ? next : item)),
+                  )
+                }
+              />
+            ))}
+            <button
+              className="garage-add-btn garage-add-btn--inline"
+              type="button"
+              onClick={() => setAddingCar(true)}
+            >
+              افزودن خودرو
+            </button>
+          </div>
+        )}
       </main>
     </GarageShell>
   );

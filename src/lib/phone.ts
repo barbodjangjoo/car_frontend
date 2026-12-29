@@ -56,3 +56,10 @@ export function isValidIranMobile(phone: string): boolean {
 export function normalizeOtpCode(value: string): string {
   return normalizePhoneDigits(value).slice(0, 6);
 }
+
+/** تبدیل ارقام فارسی/عربی به انگلیسی — برای فیلدهای عددی فرم */
+export function normalizeDigits(value: string, maxLength = 16): string {
+  return easternDigitsToAscii(value).slice(0, maxLength);
+}
+
+export const NUMERIC_INPUT_REGEX = new RegExp(`^[${PHONE_DIGIT_CLASS}]*$`);

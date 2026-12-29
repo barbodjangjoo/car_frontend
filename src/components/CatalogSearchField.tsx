@@ -24,10 +24,14 @@ export function CatalogSearchField({
   const fieldId = id ?? generatedId;
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const catalogReady = catalog.length > 0;
 
   const suggestions = useMemo(() => {
+    if (!catalogReady) {
+      return [];
+    }
     return rankBySearch(catalog, catalogLabel, value).slice(0, SUGGESTION_LIMIT);
-  }, [catalog, value]);
+  }, [catalog, catalogReady, value]);
 
   useEffect(() => {
     if (!open) {
@@ -46,6 +50,8 @@ export function CatalogSearchField({
     onPick(car);
     setOpen(false);
   }
+
+  const showMenu = open && value.trim().length > 0;
 
   return (
     <div className="catalog-search" ref={rootRef}>
@@ -73,20 +79,31 @@ export function CatalogSearchField({
           }
         }}
       />
-      {open && value.trim() && suggestions.length > 0 ? (
+      {showMenu ? (
         <ul className="select-field__menu catalog-search__menu" role="listbox">
-          {suggestions.map((car) => (
-            <li key={car.id} role="presentation">
-              <button
-                type="button"
-                role="option"
-                className="select-field__option"
-                onClick={() => applySuggestion(car)}
-              >
-                <span>{catalogLabel(car)}</span>
-              </button>
+          {!catalogReady ? (
+            <li className="catalog-search__hint" role="presentation">
+              در حال بارگذاری فهرست…
             </li>
-          ))}
+          ) : suggestions.length === 0 ? (
+            <li className="catalog-search__hint" role="presentation">
+              موردی پیدا نشد
+            </li>
+          ) : (
+            suggestions.map((car) => (
+              <li key={car.id} role="presentation">
+                <button
+                  type="button"
+                  role="option"
+                  className="select-field__option"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => applySuggestion(car)}
+                >
+                  <span>{catalogLabel(car)}</span>
+                </button>
+              </li>
+            ))
+          )}
         </ul>
       ) : null}
     </div>

@@ -22,6 +22,7 @@ export type UserCar = {
   mileage: number;
   model_year: number;
   plate_number: string;
+  serial_number: string | null;
 };
 
 export type CatalogCar = {
@@ -40,6 +41,7 @@ export type UserCarWrite = {
   mileage?: number;
   model_year: number;
   plate_number: string;
+  serial_number?: string;
 };
 
 export type HouseholdMember = {
