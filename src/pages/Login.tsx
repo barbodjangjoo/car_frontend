@@ -4,6 +4,14 @@ import { ChevronRight } from "lucide-react";
 import { requestOtp, verifyOtp } from "../api";
 import { useAuth } from "../auth";
 import loginBg from "../assets/login-bg.jpg";
+import {
+  IRAN_MOBILE_API_REGEX,
+  isValidIranMobile,
+  isValidIranMobileInput,
+  normalizeOtpCode,
+  normalizePhoneDigits,
+  toEnglishMobile,
+} from "../lib/phone";
 
 export function Login() {
   const navigate = useNavigate();
@@ -22,14 +30,25 @@ export function Login() {
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError("");
+    const normalizedPhone = toEnglishMobile(phone);
+    const normalizedCode = normalizeOtpCode(code);
+    if (step === "phone" && !isValidIranMobile(normalizedPhone)) {
+      setError("شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود");
+      return;
+    }
+    if (step === "code" && normalizedCode.length !== 6) {
+      setError("کد تأیید باید ۶ رقم باشد");
+      return;
+    }
     setPending(true);
     try {
       if (step === "phone") {
-        const result = await requestOtp(phone);
+        setPhone(normalizedPhone);
+        const result = await requestOtp(normalizedPhone);
         setMessage(result.detail);
         setStep("code");
       } else {
-        const result = await verifyOtp(phone, code);
+        const result = await verifyOtp(normalizedPhone, normalizedCode);
         login(result.access, result.refresh, result.user);
         navigate("/garage");
       }
@@ -77,8 +96,17 @@ export function Login() {
               autoComplete="tel"
               placeholder="09120000000"
               aria-label="شماره موبایل"
+              title="۱۱ رقم با ۰۹ — فارسی یا انگلیسی"
+              maxLength={11}
               value={phone}
-              onChange={(event) => setPhone(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (!isValidIranMobileInput(next)) {
+                  return;
+                }
+                setPhone(normalizePhoneDigits(next));
+              }}
+              pattern={IRAN_MOBILE_API_REGEX.source}
               required
             />
           ) : (
@@ -91,7 +119,7 @@ export function Login() {
               placeholder="کد تأیید"
               aria-label="کد تأیید"
               value={code}
-              onChange={(event) => setCode(event.target.value)}
+              onChange={(event) => setCode(normalizeOtpCode(event.target.value))}
               required
             />
           )}

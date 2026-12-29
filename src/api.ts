@@ -1,3 +1,5 @@
+import { toEnglishMobile, normalizeOtpCode } from "./lib/phone";
+
 const ACCESS_KEY = "car.access";
 const REFRESH_KEY = "car.refresh";
 
@@ -195,16 +197,19 @@ async function request<T>(
 }
 
 export function requestOtp(phone_number: string) {
+  const phone = toEnglishMobile(phone_number);
   return request<{ detail: string; is_new_user: boolean }>(
     "/api/account/request-otp/",
     {
       method: "POST",
-      body: JSON.stringify({ phone_number }),
+      body: JSON.stringify({ phone_number: phone }),
     },
   );
 }
 
 export function verifyOtp(phone_number: string, code: string) {
+  const phone = toEnglishMobile(phone_number);
+  const otp = normalizeOtpCode(code);
   return request<{
     detail: string;
     access: string;
@@ -212,7 +217,7 @@ export function verifyOtp(phone_number: string, code: string) {
     user: User;
   }>("/api/account/verify-otp/", {
     method: "POST",
-    body: JSON.stringify({ phone_number, code }),
+    body: JSON.stringify({ phone_number: phone, code: otp }),
   });
 }
 

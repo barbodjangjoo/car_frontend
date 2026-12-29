@@ -44,7 +44,6 @@ export function CatalogSearchField({
 
   function applySuggestion(car: CatalogCar) {
     onPick(car);
-    onChange(catalogLabel(car));
     setOpen(false);
   }
 

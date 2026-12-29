@@ -34,6 +34,9 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
   }, []);
 
   const rankedCatalog = useMemo(() => {
+    if (!query.trim()) {
+      return catalog;
+    }
     return rankBySearch(catalog, catalogLabel, query);
   }, [catalog, query]);
 
@@ -107,7 +110,10 @@ export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) 
             setQuery(next);
             resetSelection();
           }}
-          onPick={applyCatalogCar}
+          onPick={(car) => {
+            setQuery(catalogLabel(car));
+            applyCatalogCar(car);
+          }}
         />
       </div>
       <SelectField
