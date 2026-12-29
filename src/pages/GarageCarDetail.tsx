@@ -143,7 +143,7 @@ export function GarageCarDetail() {
             </h1>
           </div>
           {mobileView && carIds.length > 1 && carIndex >= 0 ? (
-            <p className="garage-car-detail__pager">
+            <p className="garage-car-detail__pager" aria-label="شماره خودرو در لیست">
               <bdi>
                 {carIndex + 1} / {carIds.length}
               </bdi>
@@ -232,7 +232,20 @@ export function GarageCarDetail() {
                         }
                       >
                         <div className="garage-service-card__head">
-                          <strong>{service.service_type}</strong>
+                          <p className="garage-service-card__preview">
+                            <span className="garage-service-card__preview-type">
+                              {service.service_type}
+                            </span>
+                            {service.service_notes?.trim() ? (
+                              <span className="garage-service-card__preview-notes">
+                                {" — "}
+                                {service.service_notes}
+                              </span>
+                            ) : null}
+                          </p>
+                          <strong className="garage-service-card__title">
+                            {service.service_type}
+                          </strong>
                           <time dateTime={service.service_date}>
                             {formatDate(service.service_date)}
                           </time>
@@ -248,7 +261,7 @@ export function GarageCarDetail() {
                           </div>
                         </dl>
                         {service.service_notes?.trim() ? (
-                          <p className="garage-service-card__notes service-notes-clamp">
+                          <p className="garage-service-card__notes">
                             {service.service_notes}
                           </p>
                         ) : null}

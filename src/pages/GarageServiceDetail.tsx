@@ -204,7 +204,7 @@ export function GarageServiceDetail() {
                 {service.service_notes?.trim() ? (
                   <section className="garage-service-detail__notes" aria-labelledby="service-notes">
                     <h2 id="service-notes">توضیحات</h2>
-                    <p className="service-notes-clamp">{service.service_notes}</p>
+                    <p>{service.service_notes}</p>
                   </section>
                 ) : null}
 

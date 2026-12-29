@@ -721,18 +721,22 @@ button {
 
 .garage-car-detail__top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   width: 100%;
   margin-bottom: 12px;
 }
 
 .garage-car-detail__top-main {
   display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
 .garage-car-detail__back {
@@ -753,11 +757,29 @@ button {
 }
 
 .garage-car-detail__pager {
-  flex-shrink: 0;
+  flex: 0 0 auto;
   margin: 0;
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 860px) {
+  .garage-car-detail__top-main {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .garage-car-detail__pager {
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+    text-align: end;
+  }
+
+  .garage-main .garage-car-detail__top-title {
+    font-size: 16px;
+  }
 }
 
 .garage-car-detail__section-head {
@@ -1025,9 +1047,28 @@ button {
   margin-bottom: 10px;
 }
 
-.garage-service-card__head strong {
+.garage-service-card__title {
   font-size: 15px;
   font-weight: 600;
+  min-width: 0;
+}
+
+.garage-service-card__preview {
+  display: none;
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-align: start;
+}
+
+.garage-service-card__preview-type {
+  font-weight: 600;
+}
+
+.garage-service-card__preview-notes {
+  font-weight: 400;
+  color: var(--secondary);
 }
 
 .garage-service-card__head time {
@@ -1065,12 +1106,29 @@ button {
   text-align: start;
 }
 
-.service-notes-clamp {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin: 0;
+@media (max-width: 860px) {
+  .garage-service-card__title {
+    display: none;
+  }
+
+  .garage-service-card__preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .garage-service-card__head {
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .garage-service-card__notes {
+    display: none;
+  }
 }
 
 .garage-service-detail__date--block {
