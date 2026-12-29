@@ -916,10 +916,79 @@ button {
 }
 
 .garage-service-card {
+  display: block;
+  width: 100%;
   padding: 14px 16px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   background: var(--surface);
+  text-align: inherit;
+  font: inherit;
+  color: inherit;
+}
+
+.garage-service-card--clickable {
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease),
+    transform 0.15s var(--ease);
+}
+
+.garage-service-card--clickable:hover {
+  border-color: rgb(0 0 0 / 0.12);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
+}
+
+.garage-service-card--clickable:active {
+  transform: scale(0.995);
+}
+
+.garage-service-card--clickable:focus-visible {
+  outline: 2px solid #ffef00;
+  outline-offset: 2px;
+}
+
+.garage-service-detail__hero {
+  margin-bottom: 24px;
+}
+
+.garage-service-detail__kicker {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.garage-service-detail__hero h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.garage-service-detail__date {
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.garage-service-detail__specs {
+  margin-bottom: 24px;
+}
+
+.garage-service-detail__notes h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.garage-service-detail__notes p {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--secondary);
+  line-height: 1.7;
+  white-space: pre-wrap;
 }
 
 .garage-service-card__head {
@@ -1182,24 +1251,9 @@ button {
   font-weight: 500;
 }
 
-.plate-frame {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: fit-content;
-  max-width: 100%;
-  direction: ltr;
-}
-
-.plate-frame--serial .plate {
-  border-bottom: none;
-  border-end-end-radius: 0;
-  border-end-start-radius: 0;
-}
-
 .plate {
   display: grid;
-  grid-template-columns: 28px 1fr 36px;
+  grid-template-columns: 28px 1fr 40px;
   min-width: 196px;
   width: 100%;
   height: 44px;
@@ -1208,22 +1262,6 @@ button {
   overflow: hidden;
   background: #f7f7f4;
   direction: ltr;
-  font-variant-numeric: tabular-nums;
-}
-
-.plate-serial {
-  display: grid;
-  place-items: center;
-  min-height: 20px;
-  padding: 2px 10px;
-  border: 1.5px solid #1a1a1a;
-  border-block-start: 1px solid #1a1a1a;
-  border-radius: 0 0 6px 6px;
-  background: #f7f7f4;
-  color: #111;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1256,6 +1294,7 @@ button {
   place-items: center;
   font-size: 14px;
   font-weight: 500;
+  color: #111;
 }
 
 .plate-input {
@@ -1276,17 +1315,11 @@ button {
   max-width: 280px;
 }
 
-.plate-input__cell--serial {
+.plate-input__cell--region {
   width: 100%;
-  min-height: 18px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  height: 100%;
+  padding: 0 2px;
+  font-size: 13px;
 }
 
 .plate-input__cell {
@@ -2165,10 +2198,6 @@ button {
   .car-card-top {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .plate-frame {
-    width: 100%;
   }
 
   .plate {

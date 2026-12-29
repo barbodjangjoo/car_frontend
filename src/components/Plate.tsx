@@ -1,4 +1,4 @@
-import { parsePlateNumber } from "../lib/plate";
+import { parsePlateNumber, plateRegionCode } from "../lib/plate";
 
 type PlateProps = {
   value: string;
@@ -7,30 +7,24 @@ type PlateProps = {
 
 export function Plate({ value, serialNumber }: PlateProps) {
   const parts = parsePlateNumber(value);
-  const serial = serialNumber?.trim() ?? "";
-  const hasSerial = serial.length > 0;
+  const region = plateRegionCode(value, serialNumber);
 
   return (
     <div
-      className={`plate-frame${hasSerial ? " plate-frame--serial" : ""}`}
-      aria-label={`پلاک ${value}${hasSerial ? ` سریال ${serial}` : ""}`}
+      className="plate"
+      aria-label={`پلاک ${value}${region ? ` ${region}` : ""}`}
     >
-      <div className="plate">
-        <div className="plate-band">
-          <span>I.R.</span>
-          <span>IRAN</span>
-        </div>
-        <div className="plate-main">
-          <bdi>{parts.two || "—"}</bdi>
-          <span>{parts.letter || "−"}</span>
-          <bdi>{parts.three || "—"}</bdi>
-        </div>
-        <div className="plate-region">
-          <bdi>{parts.region || "—"}</bdi>
-        </div>
+      <div className="plate-band">
+        <span>I.R.</span>
+        <span>IRAN</span>
       </div>
-      <div className="plate-serial" aria-hidden={!hasSerial}>
-        <bdi>{hasSerial ? serial : "—"}</bdi>
+      <div className="plate-main">
+        <bdi>{parts.two || "—"}</bdi>
+        <span>{parts.letter || "−"}</span>
+        <bdi>{parts.three || "—"}</bdi>
+      </div>
+      <div className="plate-region">
+        <bdi>{region || "—"}</bdi>
       </div>
     </div>
   );

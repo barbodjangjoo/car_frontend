@@ -24,7 +24,6 @@ export function PlateInput({ value, onChange, disabled = false }: PlateInputProp
   const letterRef = useRef<HTMLSelectElement>(null);
   const threeRef = useRef<HTMLInputElement>(null);
   const regionRef = useRef<HTMLInputElement>(null);
-  const serialRef = useRef<HTMLInputElement>(null);
 
   function patch(update: Partial<PlateParts>) {
     onChange({ ...parts, ...update });
@@ -36,12 +35,11 @@ export function PlateInput({ value, onChange, disabled = false }: PlateInputProp
         پلاک خودرو
       </p>
       <div
-        className="plate-frame plate-frame--serial plate-input__plate"
+        className="plate plate-input__plate"
         dir="ltr"
         role="group"
         aria-labelledby={`${baseId}-label`}
       >
-        <div className="plate">
         <div className="plate-band" aria-hidden>
           <span>I.R.</span>
           <span>IRAN</span>
@@ -108,37 +106,16 @@ export function PlateInput({ value, onChange, disabled = false }: PlateInputProp
         <div className="plate-region">
           <input
             ref={regionRef}
-            className="plate-input__cell plate-input__cell--sm"
+            className="plate-input__cell plate-input__cell--region"
             inputMode="numeric"
             autoComplete="off"
             disabled={disabled}
             maxLength={2}
             placeholder="67"
-            aria-label="کد استان پلاک"
+            aria-label="کد استان / سریال پلاک"
             value={parts.region}
             onChange={(event) => {
-              const region = normalizePlateDigits(event.target.value, 2);
-              patch({ region });
-              if (region.length === 2) {
-                focusRef(serialRef);
-              }
-            }}
-          />
-        </div>
-        </div>
-        <div className="plate-serial">
-          <input
-            ref={serialRef}
-            className="plate-input__cell plate-input__cell--serial"
-            inputMode="numeric"
-            autoComplete="off"
-            disabled={disabled}
-            maxLength={2}
-            placeholder="سریال"
-            aria-label="سریال پلاک"
-            value={parts.serial}
-            onChange={(event) => {
-              patch({ serial: normalizePlateDigits(event.target.value, 2) });
+              patch({ region: normalizePlateDigits(event.target.value, 2) });
             }}
           />
         </div>

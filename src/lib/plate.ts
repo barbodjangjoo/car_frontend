@@ -39,7 +39,6 @@ export type PlateParts = {
   letter: string;
   three: string;
   region: string;
-  serial: string;
 };
 
 export const EMPTY_PLATE: PlateParts = {
@@ -47,7 +46,6 @@ export const EMPTY_PLATE: PlateParts = {
   letter: "",
   three: "",
   region: "",
-  serial: "",
 };
 
 export function normalizePlateDigits(value: string, max: number): string {
@@ -77,7 +75,6 @@ export function parsePlateNumber(plate_number: string): PlateParts {
       letter: match[2],
       three: match[3],
       region: match[4],
-      serial: "",
     };
   }
   const digits = normalizePlateDigits(compact, 8);
@@ -87,8 +84,19 @@ export function parsePlateNumber(plate_number: string): PlateParts {
     letter: normalizePlateLetter(letters.slice(0, 1)),
     three: digits.slice(2, 5),
     region: digits.slice(5, 7),
-    serial: "",
   };
+}
+
+/** همان دو رقم ستون راست پلاک (در API: انتهای plate_number و serial_number). */
+export function plateRegionCode(
+  plate_number: string,
+  serial_number?: string | null,
+): string {
+  const serial = serial_number?.trim() ?? "";
+  if (serial) {
+    return serial;
+  }
+  return parsePlateNumber(plate_number).region;
 }
 
 export function isPlateComplete(parts: PlateParts): boolean {
@@ -103,6 +111,6 @@ export function isPlateComplete(parts: PlateParts): boolean {
 export function platePartsToApi(parts: PlateParts) {
   return {
     plate_number: composePlateNumber(parts),
-    serial_number: parts.serial,
+    serial_number: parts.region,
   };
 }

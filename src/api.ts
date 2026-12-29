@@ -273,10 +273,6 @@ export function deleteUserCar(id: string) {
   });
 }
 
-export function getCarServices(carId: string) {
-  return request<CarService[]>(`/api/car/services/${carId}/`);
-}
-
 export type CarServiceWrite = {
   service_type: string;
   service_date: string;
@@ -290,6 +286,10 @@ export function createCarService(carId: string, payload: CarServiceWrite) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function getCarService(serviceId: string) {
+  return request<CarService>(`/api/car/services/${serviceId}/detail/`);
 }
 
 export function getHouseholds() {

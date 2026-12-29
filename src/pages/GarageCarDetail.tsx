@@ -6,7 +6,6 @@ import {
   formatMoney,
   formatNumber,
   getCatalogCars,
-  getCarServices,
   getUserCars,
   type CarService,
   type CatalogCar,
@@ -63,19 +62,25 @@ export function GarageCarDetail() {
     }
     setLoading(true);
     setError("");
-    Promise.all([getUserCars(), getCatalogCars(), getCarServices(carId)])
-      .then(([cars, catalogCars, nextServices]) => {
+    setCar(null);
+    setCatalog(null);
+    setServices([]);
+
+    getUserCars()
+      .then((cars) => {
         setCarIds(cars.map((item) => item.id));
         const match = cars.find((item) => item.id === carId) ?? null;
         if (!match) {
           setError("خودرو پیدا نشد");
-          setCar(null);
           return;
         }
         setCar(match);
-        setCatalog(catalogCars.find((item) => item.id === match.car) ?? null);
-        const fromList = match.services?.length ? match.services : nextServices;
-        setServices(sortServices(fromList));
+        setServices(sortServices(match.services ?? []));
+        return getCatalogCars()
+          .then((catalogCars) => {
+            setCatalog(catalogCars.find((item) => item.id === match.car) ?? null);
+          })
+          .catch(() => undefined);
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : "بارگذاری انجام نشد");
@@ -234,26 +239,34 @@ export function GarageCarDetail() {
               {services.length > 0 ? (
                 <ul className="garage-service-list">
                   {services.map((service) => (
-                    <li key={service.id} className="garage-service-card">
-                      <div className="garage-service-card__head">
-                        <strong>{service.service_type}</strong>
-                        <time dateTime={service.service_date}>
-                          {formatDate(service.service_date)}
-                        </time>
-                      </div>
-                      <dl className="garage-service-card__meta">
-                        <div>
-                          <dt>کارکرد</dt>
-                          <dd>{formatNumber(service.service_mileage)}</dd>
+                    <li key={service.id}>
+                      <button
+                        type="button"
+                        className="garage-service-card garage-service-card--clickable"
+                        onClick={() =>
+                          navigate(`/garage/${car.id}/services/${service.id}`)
+                        }
+                      >
+                        <div className="garage-service-card__head">
+                          <strong>{service.service_type}</strong>
+                          <time dateTime={service.service_date}>
+                            {formatDate(service.service_date)}
+                          </time>
                         </div>
-                        <div>
-                          <dt>هزینه</dt>
-                          <dd>{formatMoney(service.service_cost)}</dd>
-                        </div>
-                      </dl>
-                      {service.service_notes?.trim() ? (
-                        <p className="garage-service-card__notes">{service.service_notes}</p>
-                      ) : null}
+                        <dl className="garage-service-card__meta">
+                          <div>
+                            <dt>کارکرد</dt>
+                            <dd>{formatNumber(service.service_mileage)}</dd>
+                          </div>
+                          <div>
+                            <dt>هزینه</dt>
+                            <dd>{formatMoney(service.service_cost)}</dd>
+                          </div>
+                        </dl>
+                        {service.service_notes?.trim() ? (
+                          <p className="garage-service-card__notes">{service.service_notes}</p>
+                        ) : null}
+                      </button>
                     </li>
                   ))}
                 </ul>
