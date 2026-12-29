@@ -70,6 +70,24 @@ export type HouseholdInvite = {
   is_expired: boolean;
 };
 
+export type MechanicStaff = {
+  id: number;
+  user_id: number;
+  phone_number: string;
+  first_name: string | null;
+  last_name: string | null;
+  is_active: boolean;
+  is_owner: boolean;
+};
+
+export type Mechanic = {
+  id: number;
+  title: string;
+  address: string;
+  phone_number: string;
+  staff: MechanicStaff[];
+};
+
 export function getAccessToken() {
   return localStorage.getItem(ACCESS_KEY);
 }
@@ -242,7 +260,7 @@ export function getHouseholds() {
 }
 
 export function updateHousehold(id: string, payload: { name: string }) {
-  return request<Household>(`/api/households/${id}/`, {
+  return request<Household>(`/api/households/${id}/update/`, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
@@ -253,7 +271,7 @@ export function getHouseholdMembers(id: string) {
 }
 
 export function removeHouseholdMember(householdId: string, userId: number) {
-  return request<void>(`/api/households/${householdId}/members/${userId}/`, {
+  return request<void>(`/api/households/${householdId}/members/${userId}/delete/`, {
     method: "DELETE",
   });
 }
@@ -291,6 +309,65 @@ export function declineInvite(inviteId: string) {
     `/api/households/invites/${inviteId}/decline/`,
     { method: "POST" },
   );
+}
+
+export function getMechanics() {
+  return request<Mechanic[]>("/api/mechanics/");
+}
+
+export function getMechanic(id: number) {
+  return request<Mechanic>(`/api/mechanics/${id}/`);
+}
+
+export function personName(
+  firstName?: string | null,
+  lastName?: string | null,
+  fallback = "بدون نام",
+) {
+  return [firstName, lastName].filter(Boolean).join(" ") || fallback;
+}
+
+export function roleLabel(role?: string | null) {
+  if (role === "owner") {
+    return "مالک";
+  }
+  if (role === "member") {
+    return "عضو";
+  }
+  return "نامشخص";
+}
+
+export function carAdder(
+  car: UserCar,
+  households: Household[],
+): { name: string; phone: string; role: string } | null {
+  if (!car.created_by) {
+    return null;
+  }
+  const household =
+    households.find((item) => item.id === car.household) ??
+    households.find((item) =>
+      item.members.some((member) => member.user_id === car.created_by),
+    );
+  const member = household?.members.find(
+    (item) => item.user_id === car.created_by,
+  );
+  if (!member) {
+    return {
+      name: "ثبت‌کننده",
+      phone: "",
+      role: "نامشخص",
+    };
+  }
+  return {
+    name: personName(member.first_name, member.last_name, member.phone_number),
+    phone: member.phone_number,
+    role: roleLabel(member.role),
+  };
+}
+
+export function householdForCar(car: UserCar, households: Household[]) {
+  return households.find((item) => item.id === car.household) ?? null;
 }
 
 export function formatNumber(value: number) {
