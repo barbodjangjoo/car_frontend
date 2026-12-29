@@ -211,6 +211,17 @@ button {
   padding-block: 32px 64px;
 }
 
+.page h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.page .lead {
+  margin: 0 0 24px;
+  color: var(--secondary);
+}
+
 .home-shell {
   background: #d7dbe1;
 }
@@ -551,9 +562,22 @@ button {
 
 .car-meta {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-top: 16px;
+}
+
+.mechanic-meta {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.household-card {
+  width: min(720px, 100%);
+}
+
+.household-card .lead {
+  margin: 8px 0 0;
+  color: var(--secondary);
 }
 
 .car-meta div {
@@ -973,7 +997,7 @@ button {
 
   .bottom-nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     position: fixed;
     inset-inline: 0;
     bottom: 0;
