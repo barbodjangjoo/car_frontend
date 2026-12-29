@@ -727,7 +727,20 @@ button {
   margin-bottom: 8px;
 }
 
+.garage-car-detail__top-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .garage-car-detail__pager {
+  flex-shrink: 0;
   margin: 0;
   color: var(--muted);
   font-size: 13px;
@@ -1036,6 +1049,70 @@ button {
   color: var(--secondary);
   font-size: 13px;
   line-height: 1.6;
+  text-align: start;
+}
+
+.service-notes-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+}
+
+.garage-service-detail__date--block {
+  display: block;
+  margin: 0 0 16px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.garage-service-detail__dock {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.garage-service-detail__cancel {
+  width: 100%;
+  min-height: 48px;
+}
+
+.garage-btn-danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--negative);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.garage-btn-danger:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.garage-btn-danger:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.garage-btn-danger:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.add-service-form--page {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .household-main.garage-main--empty {

@@ -12,7 +12,6 @@ import {
   type UserCar,
 } from "../api";
 import { useAuth } from "../auth";
-import { AddServiceForm } from "../components/AddServiceForm";
 import { Plate } from "../components/Plate";
 import { GarageShell } from "../components/GarageShell";
 import { useHorizontalSwipe } from "../hooks/useHorizontalSwipe";
@@ -33,7 +32,6 @@ export function GarageCarDetail() {
   const [services, setServices] = useState<CarService[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [addingService, setAddingService] = useState(false);
   const [mobileView, setMobileView] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(max-width: 860px)").matches
@@ -109,7 +107,7 @@ export function GarageCarDetail() {
   }, [carIds, carIndex, goBack, navigate]);
 
   useHorizontalSwipe(mainRef, {
-    enabled: mobileView && !addingService && !loading && Boolean(car),
+    enabled: mobileView && !loading && Boolean(car),
     onSwipeLeft: goNextCar,
     onSwipeRight: goPrevCar,
   });
@@ -128,11 +126,6 @@ export function GarageCarDetail() {
     return "خودرو";
   }, [car, catalog]);
 
-  function onServiceCreated(service: CarService) {
-    setServices((current) => sortServices([service, ...current]));
-    setAddingService(false);
-  }
-
   if (!carId) {
     return <Navigate to="/garage" replace />;
   }
@@ -144,6 +137,9 @@ export function GarageCarDetail() {
           <Link to="/garage" className="garage-car-detail__back" aria-label="بازگشت به گاراژ">
             <ChevronRight size={22} strokeWidth={2} aria-hidden />
           </Link>
+          {!loading && car ? (
+            <h1 className="garage-car-detail__top-title">{heading}</h1>
+          ) : null}
           {mobileView && carIds.length > 1 && carIndex >= 0 ? (
             <p className="garage-car-detail__pager">
               <bdi>
@@ -159,7 +155,6 @@ export function GarageCarDetail() {
         {!loading && car ? (
           <>
             <div className="garage-car-detail__hero">
-              <h1>{heading}</h1>
               {catalog ? (
                 <p className="garage-car-detail__model">{catalogLabel(catalog)}</p>
               ) : null}
@@ -211,32 +206,19 @@ export function GarageCarDetail() {
             <section className="garage-car-detail__section" aria-labelledby="car-services-heading">
               <div className="garage-car-detail__section-head">
                 <h2 id="car-services-heading">سرویس‌ها</h2>
-                {!addingService ? (
-                  <button
-                    className="garage-car-detail__add-service"
-                    type="button"
-                    onClick={() => setAddingService(true)}
-                  >
-                    <Plus size={16} strokeWidth={2} aria-hidden />
-                    افزودن
-                  </button>
-                ) : null}
+                <button
+                  className="garage-car-detail__add-service"
+                  type="button"
+                  onClick={() => navigate(`/garage/${car.id}/services/new`)}
+                >
+                  <Plus size={16} strokeWidth={2} aria-hidden />
+                  افزودن
+                </button>
               </div>
 
-              {addingService ? (
-                <AddServiceForm
-                  carId={car.id}
-                  defaultMileage={car.mileage}
-                  onCancel={() => setAddingService(false)}
-                  onCreated={onServiceCreated}
-                />
-              ) : null}
-
-              {services.length === 0 && !addingService ? (
+              {services.length === 0 ? (
                 <p className="garage-car-detail__empty">هنوز سرویسی ثبت نشده است</p>
-              ) : null}
-
-              {services.length > 0 ? (
+              ) : (
                 <ul className="garage-service-list">
                   {services.map((service) => (
                     <li key={service.id}>
@@ -264,13 +246,15 @@ export function GarageCarDetail() {
                           </div>
                         </dl>
                         {service.service_notes?.trim() ? (
-                          <p className="garage-service-card__notes">{service.service_notes}</p>
+                          <p className="garage-service-card__notes service-notes-clamp">
+                            {service.service_notes}
+                          </p>
                         ) : null}
                       </button>
                     </li>
                   ))}
                 </ul>
-              ) : null}
+              )}
             </section>
 
             {mobileView && carIds.length > 1 ? (

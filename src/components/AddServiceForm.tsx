@@ -1,19 +1,16 @@
 import { type FormEvent, useState } from "react";
-import { X } from "lucide-react";
 import { createCarService, type CarService } from "../api";
 import { normalizeDigits } from "../lib/phone";
 
 type AddServiceFormProps = {
   carId: string;
   defaultMileage: number;
-  onCancel: () => void;
   onCreated: (service: CarService) => void;
 };
 
 export function AddServiceForm({
   carId,
   defaultMileage,
-  onCancel,
   onCreated,
 }: AddServiceFormProps) {
   const [serviceType, setServiceType] = useState("");
@@ -55,7 +52,7 @@ export function AddServiceForm({
   }
 
   return (
-    <form className="add-service-form" onSubmit={onSubmit}>
+    <form className="add-service-form add-service-form--page" onSubmit={onSubmit}>
       <div className="field">
         <label htmlFor="service-type">نوع سرویس</label>
         <input
@@ -106,26 +103,15 @@ export function AddServiceForm({
         <label htmlFor="service-notes">توضیحات</label>
         <textarea
           id="service-notes"
-          rows={3}
+          rows={4}
           value={serviceNotes}
           onChange={(event) => setServiceNotes(event.target.value)}
         />
       </div>
       {error ? <p className="error">{error}</p> : null}
-      <div className="add-service-form__actions">
-        <button className="garage-add-btn" type="submit" disabled={pending}>
-          {pending ? "در حال ثبت" : "ثبت سرویس"}
-        </button>
-        <button
-          className="add-service-form__cancel"
-          type="button"
-          disabled={pending}
-          aria-label="بستن فرم"
-          onClick={onCancel}
-        >
-          <X size={18} strokeWidth={2} />
-        </button>
-      </div>
+      <button className="garage-add-btn" type="submit" disabled={pending}>
+        {pending ? "در حال ثبت" : "ثبت سرویس"}
+      </button>
     </form>
   );
 }

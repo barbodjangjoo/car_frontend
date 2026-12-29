@@ -292,6 +292,19 @@ export function getCarService(serviceId: string) {
   return request<CarService>(`/api/car/services/${serviceId}/detail/`);
 }
 
+export function updateCarService(serviceId: string, payload: Partial<CarServiceWrite>) {
+  return request<CarService>(`/api/car/services/${serviceId}/update/`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteCarService(serviceId: string) {
+  return request<void>(`/api/car/services/${serviceId}/delete/`, {
+    method: "DELETE",
+  });
+}
+
 export function getHouseholds() {
   return request<Household[]>("/api/households/");
 }

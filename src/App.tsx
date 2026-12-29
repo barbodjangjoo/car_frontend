@@ -3,6 +3,7 @@ import { useAuth } from "./auth";
 import { Topbar } from "./components/Topbar";
 import { Garage } from "./pages/Garage";
 import { GarageCarDetail } from "./pages/GarageCarDetail";
+import { GarageAddService } from "./pages/GarageAddService";
 import { GarageServiceDetail } from "./pages/GarageServiceDetail";
 import { Home } from "./pages/Home";
 import { Household } from "./pages/Household";
@@ -33,6 +34,7 @@ export function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/garage" element={<Garage />} />
         <Route path="/garage/:carId" element={<GarageCarDetail />} />
+        <Route path="/garage/:carId/services/new" element={<GarageAddService />} />
         <Route
           path="/garage/:carId/services/:serviceId"
           element={<GarageServiceDetail />}
