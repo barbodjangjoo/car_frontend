@@ -578,6 +578,7 @@ button {
 .garage-list {
   display: grid;
   gap: 12px;
+  width: 100%;
   max-width: 560px;
 }
 
@@ -687,7 +688,7 @@ button {
 
 .garage-add-btn--inline {
   margin-top: 8px;
-  max-width: 320px;
+  width: 100%;
 }
 
 .home-range div {
@@ -1396,10 +1397,10 @@ button {
 
 .garage-empty-dock {
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
   margin-inline: auto;
   margin-top: auto;
-  padding-inline: 4px;
+  padding-inline: 0;
 }
 
 .garage-add-btn {
