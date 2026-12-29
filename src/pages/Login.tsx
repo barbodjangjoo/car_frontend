@@ -1,7 +1,9 @@
 import { type FormEvent, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { requestOtp, verifyOtp } from "../api";
 import { useAuth } from "../auth";
+import loginBg from "../assets/login-bg.jpg";
 
 export function Login() {
   const navigate = useNavigate();
@@ -38,45 +40,72 @@ export function Login() {
     }
   }
 
+  const submitLabel =
+    pending ? "در حال ارسال" : step === "phone" ? "دریافت کد" : "ورود";
+
+  const caption =
+    step === "phone"
+      ? "شماره موبایل را وارد کنید تا کد تأیید برایتان بیاید"
+      : "کد ارسال‌شده به موبایل را وارد کنید";
+
   return (
-    <main className="auth-page">
-      <form className="auth-card" onSubmit={onSubmit}>
-        <h1>ورود</h1>
-        <p className="lead">شماره موبایل را وارد کنید تا کد تأیید برایتان بیاید</p>
-        {step === "phone" ? (
-          <div className="field">
-            <label htmlFor="phone">موبایل</label>
+    <form className="auth-page" onSubmit={onSubmit}>
+      <img
+        className="auth-page__bg"
+        src={loginBg}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        fetchPriority="high"
+      />
+      <div className="auth-page__veil" aria-hidden="true" />
+
+      <header className="auth-page__top">
+        <Link to="/" className="auth-glass-pill" aria-label="بازگشت به خانه">
+          <ChevronRight size={20} strokeWidth={2} aria-hidden />
+        </Link>
+      </header>
+
+      <div className="auth-page__main">
+        <div className="auth-center">
+          {step === "phone" ? (
             <input
               id="phone"
+              className="auth-input auth-input--hero"
               dir="ltr"
               inputMode="numeric"
               autoComplete="tel"
               placeholder="09120000000"
+              aria-label="شماره موبایل"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               required
             />
-          </div>
-        ) : (
-          <div className="field">
-            <label htmlFor="code">کد تأیید</label>
+          ) : (
             <input
               id="code"
+              className="auth-input auth-input--hero"
               dir="ltr"
               inputMode="numeric"
               autoComplete="one-time-code"
+              placeholder="کد تأیید"
+              aria-label="کد تأیید"
               value={code}
               onChange={(event) => setCode(event.target.value)}
               required
             />
-          </div>
-        )}
-        {message ? <p className="hint">{message}</p> : null}
-        {error ? <p className="error">{error}</p> : null}
-        <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
-          {pending ? "در حال ارسال" : step === "phone" ? "دریافت کد" : "ورود"}
+          )}
+          <p className="auth-caption">{caption}</p>
+          {message ? <p className="auth-caption auth-caption--hint">{message}</p> : null}
+          {error ? <p className="auth-caption auth-caption--error">{error}</p> : null}
+        </div>
+      </div>
+
+      <footer className="auth-page__dock">
+        <button className="auth-dock-btn" type="submit" disabled={pending}>
+          {submitLabel}
         </button>
-      </form>
-    </main>
+      </footer>
+    </form>
   );
 }

@@ -10,10 +10,13 @@ import { Profile } from "./pages/Profile";
 export function App() {
   const location = useLocation();
   const home = location.pathname === "/";
+  const login = location.pathname === "/login";
 
   return (
-    <div className={`app-shell${home ? " home-shell" : ""}`}>
-      <Topbar overlay={home} />
+    <div
+      className={`app-shell${home ? " home-shell" : ""}${login ? " login-shell" : ""}`}
+    >
+      {!login ? <Topbar overlay={home} /> : null}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
