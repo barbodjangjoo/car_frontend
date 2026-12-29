@@ -45,12 +45,17 @@ export function Topbar({ overlay = false }: TopbarProps) {
             {!ready ? null : signedIn ? (
               <>
                 <NavLink to="/garage">گاراژ</NavLink>
+                <NavLink to="/household">خانوار</NavLink>
+                <NavLink to="/mechanics">تعمیرگاه‌ها</NavLink>
                 <NavLink to="/profile">پروفایل</NavLink>
               </>
             ) : (
-              <NavLink to="/login" className="text-link">
-                ورود
-              </NavLink>
+              <>
+                <NavLink to="/mechanics">تعمیرگاه‌ها</NavLink>
+                <NavLink to="/login" className="text-link">
+                  ورود
+                </NavLink>
+              </>
             )}
             {!ready ? null : signedIn ? (
               <button className="btn btn-secondary" type="button" onClick={onLogout}>
@@ -101,6 +106,12 @@ export function Topbar({ overlay = false }: TopbarProps) {
             <Link to="/garage" onClick={() => setOpen(false)}>
               گاراژ
             </Link>
+            <Link to="/household" onClick={() => setOpen(false)}>
+              خانوار
+            </Link>
+            <Link to="/mechanics" onClick={() => setOpen(false)}>
+              تعمیرگاه‌ها
+            </Link>
             <Link to="/profile" onClick={() => setOpen(false)}>
               پروفایل
             </Link>
@@ -109,9 +120,14 @@ export function Topbar({ overlay = false }: TopbarProps) {
             </button>
           </>
         ) : (
-          <Link to="/login" onClick={() => setOpen(false)}>
-            ورود
-          </Link>
+          <>
+            <Link to="/mechanics" onClick={() => setOpen(false)}>
+              تعمیرگاه‌ها
+            </Link>
+            <Link to="/login" onClick={() => setOpen(false)}>
+              ورود
+            </Link>
+          </>
         )}
       </nav>
     </>

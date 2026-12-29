@@ -1,23 +1,28 @@
 import { type FormEvent, useEffect, useMemo, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { Car, LogOut, UserRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import {
+  carAdder,
   deleteUserCar,
   formatNumber,
   getCatalogCars,
+  getHouseholds,
   getUserCars,
+  householdForCar,
   updateUserCar,
   type CatalogCar,
+  type Household,
   type UserCar,
 } from "../api";
 import { useAuth } from "../auth";
+import { GarageShell } from "../components/GarageShell";
 import { Plate } from "../components/Plate";
 
 export function Garage() {
   const navigate = useNavigate();
-  const { user, signedIn, ready, logout } = useAuth();
+  const { user, signedIn, ready } = useAuth();
   const [cars, setCars] = useState<UserCar[]>([]);
   const [catalog, setCatalog] = useState<CatalogCar[]>([]);
+  const [households, setHouseholds] = useState<Household[]>([]);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [mileage, setMileage] = useState("");
@@ -37,20 +42,16 @@ export function Garage() {
       navigate("/login");
       return;
     }
-    Promise.all([getUserCars(), getCatalogCars()])
-      .then(([nextCars, nextCatalog]) => {
+    Promise.all([getUserCars(), getCatalogCars(), getHouseholds()])
+      .then(([nextCars, nextCatalog, nextHouseholds]) => {
         setCars(nextCars);
         setCatalog(nextCatalog);
+        setHouseholds(nextHouseholds);
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : "بارگذاری انجام نشد");
       });
   }, [navigate, ready, signedIn]);
-
-  function onLogout() {
-    logout();
-    navigate("/login");
-  }
 
   function startEdit(car: UserCar) {
     setEditing(car.id);
@@ -91,23 +92,7 @@ export function Garage() {
   }
 
   return (
-    <div className="garage">
-      <aside className="sidebar">
-        <p className="side-label">خانه</p>
-        <NavLink to="/garage" className="side-link">
-          <Car />
-          خودروها
-        </NavLink>
-        <p className="side-label">حساب</p>
-        <NavLink to="/profile" className="side-link">
-          <UserRound />
-          پروفایل
-        </NavLink>
-        <button className="side-link side-btn" type="button" onClick={onLogout}>
-          <LogOut />
-          خروج
-        </button>
-      </aside>
+    <GarageShell>
       <main className="garage-main">
         <h1>خودروها</h1>
         <p className="lead">
@@ -122,6 +107,9 @@ export function Garage() {
           <div className="car-list">
             {cars.map((car) => {
               const spec = catalogById.get(car.car);
+              const adder = carAdder(car, households);
+              const household = householdForCar(car, households);
+              const canDelete = household?.my_role === "owner";
               return (
                 <article className="car-card" key={car.id}>
                   <div className="car-card-top">
@@ -147,6 +135,14 @@ export function Garage() {
                     <div>
                       <dt>رنگ</dt>
                       <dd>{car.color || "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>ثبت‌کننده</dt>
+                      <dd>
+                        {adder
+                          ? `${adder.name} · ${adder.role}`
+                          : "نامشخص"}
+                      </dd>
                     </div>
                   </dl>
                   {editing === car.id ? (
@@ -196,14 +192,16 @@ export function Garage() {
                       >
                         ویرایش
                       </button>
-                      <button
-                        className="btn btn-secondary"
-                        type="button"
-                        disabled={pending}
-                        onClick={() => onDelete(car)}
-                      >
-                        حذف
-                      </button>
+                      {canDelete ? (
+                        <button
+                          className="btn btn-secondary"
+                          type="button"
+                          disabled={pending}
+                          onClick={() => onDelete(car)}
+                        >
+                          حذف
+                        </button>
+                      ) : null}
                     </div>
                   )}
                 </article>
@@ -212,20 +210,6 @@ export function Garage() {
           </div>
         )}
       </main>
-      <nav className="bottom-nav">
-        <NavLink to="/garage">
-          <Car size={16} strokeWidth={1.5} />
-          خودروها
-        </NavLink>
-        <NavLink to="/profile">
-          <UserRound size={16} strokeWidth={1.5} />
-          پروفایل
-        </NavLink>
-        <button type="button" onClick={onLogout}>
-          <LogOut size={16} strokeWidth={1.5} />
-          خروج
-        </button>
-      </nav>
-    </div>
+    </GarageShell>
   );
 }

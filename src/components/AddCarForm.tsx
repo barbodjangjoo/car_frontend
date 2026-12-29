@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { createUserCar, getCatalogCars, type CatalogCar } from "../api";
 
 type AddCarFormProps = {
+  adderRole?: string;
   onCancel: () => void;
   onCreated: () => void;
 };
@@ -10,7 +11,7 @@ function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))];
 }
 
-export function AddCarForm({ onCancel, onCreated }: AddCarFormProps) {
+export function AddCarForm({ adderRole, onCancel, onCreated }: AddCarFormProps) {
   const [catalog, setCatalog] = useState<CatalogCar[]>([]);
   const [query, setQuery] = useState("");
   const [company, setCompany] = useState("");
@@ -78,6 +79,9 @@ export function AddCarForm({ onCancel, onCreated }: AddCarFormProps) {
   return (
     <form className="profile-card" onSubmit={onSubmit}>
       <h2 className="card-title">افزودن خودرو</h2>
+      {adderRole ? (
+        <p className="hint">این خودرو با نقش {adderRole} در خانه شما ثبت می‌شود</p>
+      ) : null}
       <div className="field">
         <label htmlFor="car-search">جستجو در فهرست</label>
         <input

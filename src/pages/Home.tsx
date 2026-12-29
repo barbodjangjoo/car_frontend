@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   acceptInvite,
   cancelHouseholdInvite,
+  carAdder,
   createHouseholdInvite,
   declineInvite,
   formatNumber,
@@ -438,6 +439,17 @@ export function Home() {
                           <dt>رنگ</dt>
                           <dd>{car.color || "—"}</dd>
                         </div>
+                        <div>
+                          <dt>ثبت‌کننده</dt>
+                          <dd>
+                            {(() => {
+                              const adder = carAdder(car, households);
+                              return adder
+                                ? `${adder.name} · ${adder.role}`
+                                : "نامشخص";
+                            })()}
+                          </dd>
+                        </div>
                       </dl>
                     </article>
                   );
@@ -491,6 +503,9 @@ export function Home() {
                   {household.my_role === "owner" ? "مالک خانه" : "عضو خانه"}
                 </p>
               </div>
+              <Link to="/household" className="btn btn-secondary">
+                مدیریت خانوار
+              </Link>
             </div>
             {isOwner ? (
               <form

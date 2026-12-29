@@ -2,7 +2,9 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Topbar } from "./components/Topbar";
 import { Garage } from "./pages/Garage";
 import { Home } from "./pages/Home";
+import { Household } from "./pages/Household";
 import { Login } from "./pages/Login";
+import { Mechanics } from "./pages/Mechanics";
 import { Profile } from "./pages/Profile";
 
 export function App() {
@@ -16,6 +18,8 @@ export function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/garage" element={<Garage />} />
+        <Route path="/household" element={<Household />} />
+        <Route path="/mechanics" element={<Mechanics />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

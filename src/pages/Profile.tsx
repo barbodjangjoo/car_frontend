@@ -1,21 +1,25 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { Car, LogOut, Plus, UserRound } from "lucide-react";
-import { updateMe } from "../api";
+import { useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { getHouseholds, roleLabel, updateMe, type Household } from "../api";
 import { useAuth } from "../auth";
 import { AddCarForm } from "../components/AddCarForm";
+import { GarageShell } from "../components/GarageShell";
 
 export function Profile() {
   const navigate = useNavigate();
-  const { user, signedIn, ready, logout, setUser } = useAuth();
+  const { user, signedIn, ready, setUser } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [households, setHouseholds] = useState<Household[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [addingCar, setAddingCar] = useState(false);
+
+  const ownedHousehold = households.find((item) => item.my_role === "owner");
 
   useEffect(() => {
     if (!ready) {
@@ -29,6 +33,9 @@ export function Profile() {
     setLastName(user?.last_name ?? "");
     setUsername(user?.username ?? "");
     setEmail(user?.email ?? "");
+    getHouseholds()
+      .then(setHouseholds)
+      .catch(() => undefined);
   }, [ready, signedIn, user, navigate]);
 
   async function onSubmit(event: FormEvent) {
@@ -52,29 +59,8 @@ export function Profile() {
     }
   }
 
-  function onLogout() {
-    logout();
-    navigate("/login");
-  }
-
   return (
-    <div className="garage">
-      <aside className="sidebar">
-        <p className="side-label">خانه</p>
-        <NavLink to="/garage" className="side-link">
-          <Car />
-          خودروها
-        </NavLink>
-        <p className="side-label">حساب</p>
-        <NavLink to="/profile" className="side-link">
-          <UserRound />
-          پروفایل
-        </NavLink>
-        <button className="side-link side-btn" type="button" onClick={onLogout}>
-          <LogOut />
-          خروج
-        </button>
-      </aside>
+    <GarageShell>
       <main className="garage-main">
         <div className="page-head">
           <div>
@@ -92,6 +78,7 @@ export function Profile() {
         </div>
         {addingCar ? (
           <AddCarForm
+            adderRole={roleLabel(ownedHousehold?.my_role ?? "owner")}
             onCancel={() => setAddingCar(false)}
             onCreated={() => navigate("/garage")}
           />
@@ -145,20 +132,6 @@ export function Profile() {
           </button>
         </form>
       </main>
-      <nav className="bottom-nav">
-        <NavLink to="/garage">
-          <Car size={16} strokeWidth={1.5} />
-          خودروها
-        </NavLink>
-        <NavLink to="/profile">
-          <UserRound size={16} strokeWidth={1.5} />
-          پروفایل
-        </NavLink>
-        <button type="button" onClick={onLogout}>
-          <LogOut size={16} strokeWidth={1.5} />
-          خروج
-        </button>
-      </nav>
-    </div>
+    </GarageShell>
   );
 }
