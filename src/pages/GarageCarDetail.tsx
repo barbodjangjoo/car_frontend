@@ -134,12 +134,14 @@ export function GarageCarDetail() {
     <GarageShell>
       <main ref={mainRef} className="garage-main garage-car-detail">
         <header className="garage-car-detail__top">
-          <Link to="/garage" className="garage-car-detail__back" aria-label="بازگشت به گاراژ">
-            <ChevronRight size={22} strokeWidth={2} aria-hidden />
-          </Link>
-          {!loading && car ? (
-            <h1 className="garage-car-detail__top-title">{heading}</h1>
-          ) : null}
+          <div className="garage-car-detail__top-main">
+            <Link to="/garage" className="garage-car-detail__back" aria-label="بازگشت به گاراژ">
+              <ChevronRight size={22} strokeWidth={2} aria-hidden />
+            </Link>
+            <h1 className="garage-car-detail__top-title">
+              {loading ? "…" : heading || "خودرو"}
+            </h1>
+          </div>
           {mobileView && carIds.length > 1 && carIndex >= 0 ? (
             <p className="garage-car-detail__pager">
               <bdi>

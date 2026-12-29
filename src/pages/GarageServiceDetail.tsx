@@ -153,16 +153,18 @@ export function GarageServiceDetail() {
     <GarageShell>
       <main ref={mainRef} className="garage-main garage-car-detail garage-service-detail">
         <header className="garage-car-detail__top">
-          <Link
-            to={`/garage/${carId}`}
-            className="garage-car-detail__back"
-            aria-label="بازگشت به خودرو"
-          >
-            <ChevronRight size={22} strokeWidth={2} aria-hidden />
-          </Link>
-          <h1 className="garage-car-detail__top-title">
-            {service?.service_type ?? "سرویس"}
-          </h1>
+          <div className="garage-car-detail__top-main">
+            <Link
+              to={`/garage/${carId}`}
+              className="garage-car-detail__back"
+              aria-label="بازگشت به خودرو"
+            >
+              <ChevronRight size={22} strokeWidth={2} aria-hidden />
+            </Link>
+            <h1 className="garage-car-detail__top-title">
+              {loading ? "…" : service?.service_type ?? "سرویس"}
+            </h1>
+          </div>
         </header>
 
         {loading ? <p className="hint">در حال بارگذاری</p> : null}

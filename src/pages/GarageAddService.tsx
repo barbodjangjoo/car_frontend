@@ -49,14 +49,16 @@ export function GarageAddService() {
     <GarageShell>
       <main className="garage-main garage-car-detail">
         <header className="garage-car-detail__top">
-          <Link
-            to={`/garage/${carId}`}
-            className="garage-car-detail__back"
-            aria-label="انصراف و بازگشت"
-          >
-            <ChevronRight size={22} strokeWidth={2} aria-hidden />
-          </Link>
-          <h1 className="garage-car-detail__top-title">افزودن سرویس</h1>
+          <div className="garage-car-detail__top-main">
+            <Link
+              to={`/garage/${carId}`}
+              className="garage-car-detail__back"
+              aria-label="انصراف و بازگشت"
+            >
+              <ChevronRight size={22} strokeWidth={2} aria-hidden />
+            </Link>
+            <h1 className="garage-car-detail__top-title">افزودن سرویس</h1>
+          </div>
         </header>
 
         {loading ? <p className="hint">در حال بارگذاری</p> : null}

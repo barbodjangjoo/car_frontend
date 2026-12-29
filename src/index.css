@@ -722,18 +722,31 @@ button {
 .garage-car-detail__top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  width: 100%;
+  margin-bottom: 12px;
 }
 
-.garage-car-detail__top-title {
+.garage-car-detail__top-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.garage-car-detail__back {
+  flex-shrink: 0;
+}
+
+.garage-main .garage-car-detail__top-title {
   flex: 1;
   min-width: 0;
   margin: 0;
+  padding: 0;
   font-size: 17px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -831,7 +844,7 @@ button {
   color: var(--secondary);
 }
 
-.garage-car-detail__back {
+.garage-car-detail__top .garage-car-detail__back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -844,7 +857,7 @@ button {
   transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
 
-.garage-car-detail__back:hover {
+.garage-car-detail__top .garage-car-detail__back:hover {
   color: var(--ink);
   background: var(--surface);
 }
