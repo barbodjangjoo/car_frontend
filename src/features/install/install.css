@@ -1,0 +1,48 @@
+@layer components {
+  .install-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .install-grid .surface > svg {
+    color: var(--red);
+    margin-bottom: 25px;
+  }
+  .install-grid h2 {
+    text-align: right;
+    font-size: 21px;
+    margin-bottom: 30px;
+  }
+  .install-step {
+    display: flex;
+    gap: 13px;
+    align-items: start;
+    margin: 25px 0;
+    font-size: 13px;
+  }
+  .install-step b {
+    display: grid;
+    place-items: center;
+    background: #ffffff08;
+    min-width: 27px;
+    height: 27px;
+    border-radius: 7px;
+    color: var(--red);
+    font: 13px Arial;
+  }
+}
+@layer responsive {
+  @media (max-width: 900px) {
+    .install-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .install-grid {
+      gap: 18px;
+    }
+    .install-step {
+      font-size: 12px;
+    }
+  }
+}

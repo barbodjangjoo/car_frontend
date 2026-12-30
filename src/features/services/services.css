@@ -1,0 +1,85 @@
+@layer components {
+  .service-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 35px;
+    min-height: 230px;
+  }
+  .service-summary h2 {
+    font-size: 37px;
+  }
+  .service-summary h2 small {
+    font-size: 13px;
+    color: #969aa4;
+  }
+  .service-summary p {
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .bar-chart {
+    display: flex;
+    direction: rtl;
+    justify-content: space-between;
+    align-items: end;
+    gap: 22px;
+    width: 42%;
+    height: 160px;
+    padding-bottom: 24px;
+  }
+  .bar-chart > div {
+    height: 100%;
+    width: 35px;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    position: relative;
+    gap: 10px;
+  }
+  .bar-chart i {
+    display: block;
+    background: linear-gradient(#fa4543, #7b262b);
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+  }
+  .bar-chart small {
+    font-size: 9px;
+    color: #777;
+    position: absolute;
+    top: calc(100% + 10px);
+  }
+  .receipt {
+    max-width: 780px;
+  }
+  .receipt > .service-icon {
+    margin-bottom: 20px;
+  }
+  .receipt > p {
+    font-size: 12px;
+    margin: 12px 0 22px;
+  }
+  .receipt .note {
+    display: block;
+  }
+}
+@layer responsive {
+  @media (max-width: 600px) {
+    .service-summary {
+      align-items: start;
+      flex-direction: column;
+      gap: 35px;
+    }
+    .service-summary h2 {
+      font-size: 31px;
+    }
+    .bar-chart {
+      width: 100%;
+      height: 130px;
+      margin-bottom: 20px;
+    }
+    .service-summary .eyebrow {
+      font-size: 10px;
+    }
+  }
+}

@@ -1,0 +1,98 @@
+@layer components {
+  .profile-head {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 25px;
+  }
+  .profile-head .pill {
+    margin-right: auto;
+  }
+  .profile-head h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+  }
+  .profile-head p {
+    font-size: 12px;
+  }
+  .settings-list {
+    margin-top: 25px;
+  }
+  .settings-list h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+  .settings-list > label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-list b {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .settings-list small {
+    display: block;
+    color: #808592;
+    font-size: 11px;
+    margin-top: 7px;
+  }
+  .switch {
+    appearance: none;
+    position: relative;
+    width: 42px;
+    min-width: 42px;
+    height: 24px;
+    border-radius: 20px;
+    background: #3d424c;
+    padding: 0;
+    border: 0;
+  }
+  .switch:after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .switch:checked {
+    background: var(--red);
+  }
+  .switch:checked:after {
+    transform: translateX(18px);
+  }
+  .settings-list > a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 13px;
+    margin-top: 25px;
+  }
+  .settings-list > a > svg:last-child {
+    margin-right: auto;
+  }
+}
+@layer responsive {
+  @media (max-width: 600px) {
+    .profile-head {
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .profile-head h2 {
+      font-size: 20px;
+    }
+    .profile-head .pill {
+      font-size: 9px;
+    }
+    .settings-list small {
+      font-size: 9px;
+      max-width: 220px;
+    }
+  }
+}

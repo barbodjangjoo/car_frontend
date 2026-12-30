@@ -1,0 +1,15 @@
+:root {
+  --color-background: #0d0e10;
+  --color-surface: #16181c;
+  --color-accent: #fa4543;
+  --color-text: #f4f4f5;
+  --color-text-muted: #989aa3;
+  --color-border: #ffffff12;
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --space-unit: 4px;
+  --red: var(--color-accent);
+  --surface: var(--color-surface);
+  --muted: var(--color-text-muted);
+  --line: var(--color-border);
+}

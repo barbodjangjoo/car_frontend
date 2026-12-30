@@ -1,0 +1,43 @@
+import type { Car } from "./types";
+
+export const cars: readonly Car[] = [
+  {
+    id: "1",
+    name: "فولکس‌واگن گلف",
+    en: "VOLKSWAGEN GOLF GTI",
+    year: "۲۰۱۹",
+    color: "سفید",
+    km: "۴۲٬۸۰۰",
+    gear: "اتوماتیک",
+    image: "/hero-car.jpg",
+    kind: "هاچ‌بک",
+    plate: "۲۱ ب ۴۵۶",
+    code: "۱۱",
+  },
+  {
+    id: "2",
+    name: "پورشه ۹۱۱",
+    en: "PORSCHE 911 CARRERA",
+    year: "۲۰۲۳",
+    color: "مشکی",
+    km: "۱۲٬۴۰۰",
+    gear: "اتوماتیک",
+    image: "/red-drive.jpg",
+    kind: "اسپرت",
+    plate: "۴۵ ج ۷۸۹",
+    code: "۲۲",
+  },
+  {
+    id: "3",
+    name: "خودروی خانواده",
+    en: "FAMILY GARAGE",
+    year: "۲۰۲۰",
+    color: "نقره‌ای",
+    km: "۶۸٬۲۰۰",
+    gear: "دستی",
+    image: "/family-sedan.png",
+    kind: "سدان",
+    plate: "۶۷ س ۲۳۴",
+    code: "۱۱",
+  },
+];

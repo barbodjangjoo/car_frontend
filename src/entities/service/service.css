@@ -1,0 +1,90 @@
+@layer components {
+  .service-list {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .service-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 19px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .service-row:last-child {
+    border: 0;
+  }
+  .service-row:hover {
+    background: #ffffff03;
+  }
+  .service-icon {
+    width: 44px;
+    height: 44px;
+    display: inline-grid;
+    place-items: center;
+    background: #fa45430c;
+    border-radius: 12px;
+    color: #f27d72;
+  }
+  .service-row b {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .service-row small {
+    display: block;
+    color: #888b95;
+    font-size: 10px;
+    margin-top: 5px;
+  }
+  .service-row > span:not(.service-icon) {
+    margin-right: auto;
+    color: #8f929d;
+    font-size: 12px;
+  }
+  .service-row > span.cost {
+    color: #dcdde4;
+    min-width: 100px;
+  }
+  .service-row > svg {
+    color: #5d606b;
+  }
+}
+@layer responsive {
+  @media (max-width: 900px) {
+    .service-row {
+      padding: 18px 15px;
+      gap: 12px;
+    }
+    .service-row > span:not(.cost):not(.service-icon) {
+      display: none;
+    }
+    .service-row b {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 600px) {
+    .service-row {
+      gap: 12px;
+      padding: 17px 13px;
+    }
+    .service-row b {
+      font-size: 11px;
+    }
+    .service-row small {
+      font-size: 9px;
+    }
+    .service-icon {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+    }
+    .service-row > span.cost {
+      font-size: 11px;
+      min-width: 75px;
+    }
+    .service-row > svg {
+      width: 14px;
+    }
+  }
+}

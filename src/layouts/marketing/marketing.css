@@ -1,0 +1,99 @@
+@layer components {
+  .site-header {
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5.5%;
+    position: relative;
+    z-index: 20;
+    background: #0d0e10;
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header nav {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+  .site-header nav a {
+    font-size: 14px;
+    color: #a6a7af;
+    position: relative;
+  }
+  .site-header nav a.active,
+  .site-header nav a:hover {
+    color: #fff;
+  }
+  .site-header nav a.active:after {
+    content: "";
+    position: absolute;
+    bottom: -13px;
+    right: 50%;
+    width: 4px;
+    height: 4px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .mobile-menu {
+    display: none;
+  }
+}
+@layer responsive {
+  @media (min-width: 1600px) {
+    .site-header {
+      padding: 0 8%;
+    }
+  }
+  @media (max-width: 1150px) {
+    .site-header nav {
+      gap: 20px;
+    }
+  }
+  @media (max-width: 900px) {
+    .site-header {
+      height: 80px;
+      padding-inline: 5%;
+    }
+    .site-header nav {
+      display: none;
+    }
+    .mobile-menu {
+      display: flex;
+    }
+    .site-header > .btn {
+      margin-right: auto;
+      margin-left: 15px;
+    }
+    .site-header nav.open {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      inset: 79px 0 auto;
+      background: #151619;
+      padding: 25px;
+      gap: 25px;
+      border-bottom: 1px solid #444;
+    }
+    .site-header nav a.active:after {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .site-header {
+      height: 75px;
+    }
+    .site-header > .btn {
+      padding: 10px 12px;
+      font-size: 11px;
+      min-height: 40px;
+      gap: 7px;
+    }
+    .site-header > .btn svg {
+      width: 14px;
+    }
+    .site-header nav.open {
+      top: 74px;
+    }
+  }
+}

@@ -1,0 +1,49 @@
+@layer components {
+  .catalog-banner {
+    position: relative;
+    height: 270px;
+    overflow: hidden;
+    background: #1a1012;
+    border-radius: 15px;
+    padding: 40px;
+  }
+  .catalog-banner img {
+    position: absolute;
+    width: 60%;
+    left: 0;
+    top: 0;
+    height: 100%;
+    object-position: center 58%;
+    mask-image: linear-gradient(90deg, black 60%, transparent);
+  }
+  .catalog-banner h2 {
+    position: relative;
+    z-index: 1;
+    font-size: 38px;
+    line-height: 1.7;
+  }
+  .catalog-banner .eyebrow {
+    position: relative;
+    z-index: 1;
+    font: 9px Arial;
+    letter-spacing: 2px;
+  }
+}
+@layer responsive {
+  @media (max-width: 600px) {
+    .catalog-banner {
+      height: 250px;
+      padding: 30px;
+    }
+    .catalog-banner h2 {
+      font-size: 32px;
+    }
+    .catalog-banner img {
+      width: 75%;
+      opacity: 0.65;
+    }
+    .catalog-banner .eyebrow {
+      font-size: 8px;
+    }
+  }
+}

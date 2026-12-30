@@ -1,0 +1,211 @@
+@layer components {
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 35px;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    border: 1px solid var(--line);
+    padding: 22px 18px;
+    background: var(--surface);
+    border-radius: 12px;
+  }
+  .stat > svg {
+    color: #888a94;
+  }
+  .stat b {
+    display: block;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .stat span {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .car-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .family-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(110deg, #201416, #17191c);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 26px;
+    margin-top: 28px;
+  }
+  .family-banner > svg {
+    color: #f8877f;
+  }
+  .family-banner h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+  }
+  .family-banner p {
+    font-size: 11px;
+  }
+  .family-banner > .btn {
+    margin-right: auto;
+  }
+  .detail-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .detail-hero > img {
+    height: 400px;
+    object-position: center 70%;
+  }
+  .detail-hero > div {
+    padding: 35px;
+  }
+  .detail-hero h2 {
+    margin-top: 20px;
+    font-size: 28px;
+  }
+  .detail-hero p {
+    font-size: 12px;
+    margin: 10px 0 25px;
+  }
+  .detail-specs {
+    display: flex;
+    gap: 30px;
+    justify-content: space-between;
+    margin-top: 30px;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .detail-specs > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detail-specs svg {
+    width: 19px;
+    color: #777c88;
+  }
+  .detail-specs b {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .detail-specs span {
+    font-size: 9px;
+    color: #8a8e99;
+  }
+}
+@layer responsive {
+  @media (max-width: 1150px) {
+    .stat {
+      padding: 18px 12px;
+      gap: 12px;
+    }
+    .stat b {
+      font-size: 21px;
+    }
+    .detail-hero > div {
+      padding: 25px;
+    }
+    .detail-specs {
+      gap: 15px;
+    }
+  }
+  @media (max-width: 900px) {
+    .car-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stats-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .stat b {
+      font-size: 25px;
+    }
+    .stat span {
+      font-size: 11px;
+    }
+    .detail-hero {
+      grid-template-columns: 1fr;
+    }
+    .detail-hero > img {
+      height: 270px;
+    }
+    .detail-specs {
+      justify-content: start;
+      gap: 50px;
+    }
+    .family-banner {
+      flex-wrap: wrap;
+    }
+    .family-banner > .btn {
+      margin-right: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .stats-row {
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      padding: 17px 14px;
+      gap: 14px;
+    }
+    .stat b {
+      font-size: 23px;
+    }
+    .stat span {
+      font-size: 9px;
+    }
+    .stat > svg {
+      width: 20px;
+    }
+    .car-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .family-banner {
+      padding: 23px;
+      gap: 15px;
+    }
+    .family-banner h3 {
+      font-size: 15px;
+    }
+    .family-banner p {
+      font-size: 10px;
+    }
+    .family-banner > .btn {
+      font-size: 11px;
+    }
+    .family-banner > svg {
+      width: 25px;
+    }
+    .detail-hero > img {
+      height: 260px;
+    }
+    .detail-hero > div {
+      padding: 25px;
+    }
+    .detail-hero h2 {
+      font-size: 25px;
+    }
+    .detail-specs {
+      gap: 30px;
+      justify-content: space-between;
+    }
+    .detail-specs b {
+      font-size: 12px;
+    }
+    .detail-specs span {
+      font-size: 8px;
+    }
+  }
+}

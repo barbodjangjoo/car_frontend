@@ -1,0 +1,16 @@
+@layer base, components, responsive;
+@import "base.css";
+@import "../shared/styles/components.css";
+@import "../layouts/marketing/marketing.css";
+@import "../features/home/home.css";
+@import "../layouts/dashboard/dashboard.css";
+@import "../features/garage/garage.css";
+@import "../entities/car/car.css";
+@import "../entities/service/service.css";
+@import "../features/services/services.css";
+@import "../features/households/households.css";
+@import "../features/catalog/catalog.css";
+@import "../features/profile/profile.css";
+@import "../features/auth/auth.css";
+@import "../features/install/install.css";
+@import "./tokens.css";
